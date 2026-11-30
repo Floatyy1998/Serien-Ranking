@@ -353,8 +353,6 @@
   top: 16%;
   left: 0;
   width: clamp(160px, 44vw, 280px);
-  overflow: visible;
-  filter: drop-shadow(0 0 5px rgba(255, 220, 140, 0.6));
   transform: translateX(calc(100vw + 20px));
   animation: xmas-splash-fly 3.6s 0.15s linear forwards;
 }

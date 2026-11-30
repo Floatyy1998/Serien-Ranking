@@ -48,33 +48,30 @@
 }
 
 .xmas-snow__layer--far {
-  --tile: 150px;
-  --fall: 17s;
+  --tile: 220px;
+  --fall: 25s;
   background-image:
     radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.6px),
     radial-gradient(circle at 46% 62%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.6px),
     radial-gradient(circle at 78% 30%, rgba(255, 255, 255, 0.5) 0 1.1px, transparent 1.7px),
-    radial-gradient(circle at 30% 88%, rgba(255, 255, 255, 0.4) 0 0.9px, transparent 1.5px),
-    radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.6px);
+    radial-gradient(circle at 30% 88%, rgba(255, 255, 255, 0.4) 0 0.9px, transparent 1.5px);
 }
 
 .xmas-snow__layer--mid {
-  --tile: 210px;
-  --fall: 12s;
+  --tile: 300px;
+  --fall: 17s;
   background-image:
     radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.7) 0 1.6px, transparent 2.4px),
-    radial-gradient(circle at 64% 12%, rgba(255, 255, 255, 0.6) 0 1.4px, transparent 2.2px),
     radial-gradient(circle at 84% 58%, rgba(255, 255, 255, 0.65) 0 1.7px, transparent 2.5px),
     radial-gradient(circle at 40% 78%, rgba(255, 255, 255, 0.6) 0 1.5px, transparent 2.3px);
 }
 
 .xmas-snow__layer--near {
-  --tile: 290px;
-  --fall: 8.5s;
+  --tile: 420px;
+  --fall: 12.3s;
   background-image:
     radial-gradient(circle at 26% 40%, rgba(255, 255, 255, 0.85) 0 2.4px, transparent 3.6px),
-    radial-gradient(circle at 72% 82%, rgba(255, 255, 255, 0.8) 0 2.1px, transparent 3.3px),
-    radial-gradient(circle at 88% 22%, rgba(255, 255, 255, 0.75) 0 2.6px, transparent 3.8px);
+    radial-gradient(circle at 72% 82%, rgba(255, 255, 255, 0.8) 0 2.1px, transparent 3.3px);
 }
 
 @keyframes xmas-fall {
@@ -207,68 +204,312 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: clamp(150px, 38vw, 250px);
-  transform: translate(calc(100vw + 40px), 14vh);
-  animation: xmas-fly 34s linear infinite;
-  animation-delay: -30s;
+  width: clamp(190px, 48vw, 320px);
+  transform: translateX(calc(100vw + 40px));
+  animation: xmas-fly 44s linear infinite;
+  animation-delay: -38s;
 }
 
-.xmas-flight::after {
+.xmas-flight__wave {
+  animation: xmas-wave 2.6s ease-in-out infinite alternate;
+}
+
+.xmas-flight__tilt {
+  animation: xmas-tilt 2.6s ease-in-out infinite alternate;
+  animation-delay: -1.3s;
+}
+
+.xmas-team {
+  position: relative;
+  aspect-ratio: 300 / 78;
+}
+
+.xmas-team svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+
+.xmas-team__reins,
+.xmas-team__body,
+.xmas-team__sleigh svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.xmas-team__deer {
+  --phase: 0s;
+  position: absolute;
+  width: 22%;
+  aspect-ratio: 66 / 62;
+  transform-origin: 60% 60%;
+  animation: xmas-leap 0.4s ease-in-out var(--phase) infinite alternate;
+}
+
+.xmas-team__deer--1 {
+  --phase: -0.27s;
+}
+
+.xmas-team__deer--2 {
+  --phase: -0.54s;
+}
+
+.xmas-leg {
+  top: 58.9%;
+  width: 18.18%;
+  height: 38.7%;
+  transform-origin: 50% 12.5%;
+  animation: xmas-leg-front 0.4s ease-in-out var(--phase) infinite alternate;
+}
+
+.xmas-leg--front {
+  left: 25.8%;
+}
+
+.xmas-leg--front-far {
+  left: 31.8%;
+  animation-delay: calc(var(--phase) - 0.07s);
+}
+
+.xmas-leg--rear,
+.xmas-leg--rear-far {
+  animation-name: xmas-leg-rear;
+}
+
+.xmas-leg--rear {
+  left: 66.7%;
+}
+
+.xmas-leg--rear-far {
+  left: 62.1%;
+  animation-delay: calc(var(--phase) - 0.07s);
+}
+
+.xmas-team__sleigh {
+  position: absolute;
+  left: 66.67%;
+  top: 25.64%;
+  width: 30.67%;
+  aspect-ratio: 92 / 52;
+  transform-origin: 0 60%;
+  animation: xmas-sway 1.1s ease-in-out infinite alternate;
+}
+
+.xmas-team__sleigh::before,
+.xmas-team__sleigh::after {
   content: '';
   position: absolute;
-  left: 92%;
-  top: 62%;
-  width: 46%;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, rgba(255, 228, 160, 0.75), transparent);
+  left: 96%;
+  top: 38%;
+  width: 170%;
+  aspect-ratio: 150 / 40;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'%3E%3Cpath d='M9 18q.84 5.16 6 6 -5.16 .84 -6 6 -.84 -5.16 -6 -6 5.16 -.84 6 -6Z' fill='%23ffe4a0' opacity='1'/%3E%3Cpath d='M50 23.4q.5 3.1 3.6 3.6 -3.1 .5 -3.6 3.6 -.5 -3.1 -3.6 -3.6 3.1 -.5 3.6 -3.6Z' fill='%23ffe4a0' opacity='.8'/%3E%3Cpath d='M92 20.6q.34 2.06 2.4 2.4 -2.06 .34 -2.4 2.4 -.34 -2.06 -2.4 -2.4 2.06 -.34 2.4 -2.4Z' fill='%23ffe4a0' opacity='.6'/%3E%3Cpath d='M130 20.4q.22 1.38 1.6 1.6 -1.38 .22 -1.6 1.6 -.22 -1.38 -1.6 -1.6 1.38 -.22 1.6 -1.6Z' fill='%23ffe4a0' opacity='.4'/%3E%3Ccircle cx='28' cy='30' r='1.1' fill='%23fff6da' opacity='.8'/%3E%3Ccircle cx='70' cy='14' r='.9' fill='%23fff6da' opacity='.6'/%3E%3Ccircle cx='112' cy='28' r='.8' fill='%23fff6da' opacity='.45'/%3E%3C/svg%3E")
+    no-repeat center / 100% 100%;
+  animation: xmas-trail 1.3s ease-in-out infinite alternate;
 }
 
-.xmas-flight__sleigh {
-  display: block;
-  width: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--theme-primary) 55%, transparent));
+.xmas-team__sleigh::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'%3E%3Cpath d='M29 9.6q.62 3.78 4.4 4.4 -3.78 .62 -4.4 4.4 -.62 -3.78 -4.4 -4.4 3.78 -.62 4.4 -4.4Z' fill='%23ffe4a0' opacity='.9'/%3E%3Cpath d='M71 16q.42 2.58 3 3 -2.58 .42 -3 3 -.42 -2.58 -3 -3 2.58 -.42 3 -3Z' fill='%23ffe4a0' opacity='.7'/%3E%3Cpath d='M111 15q.28 1.72 2 2 -1.72 .28 -2 2 -.28 -1.72 -2 -2 1.72 -.28 2 -2Z' fill='%23ffe4a0' opacity='.5'/%3E%3Cpath d='M144 23.8q.17 1.03 1.2 1.2 -1.03 .17 -1.2 1.2 -.17 -1.03 -1.2 -1.2 1.03 -.17 1.2 -1.2Z' fill='%23ffe4a0' opacity='.3'/%3E%3Ccircle cx='14' cy='9' r='1' fill='%23fff6da' opacity='.7'/%3E%3Ccircle cx='48' cy='12' r='1' fill='%23fff6da' opacity='.7'/%3E%3Ccircle cx='88' cy='32' r='.9' fill='%23fff6da' opacity='.5'/%3E%3Ccircle cx='126' cy='31' r='.7' fill='%23fff6da' opacity='.35'/%3E%3C/svg%3E");
+  animation-direction: alternate-reverse;
 }
 
-.xmas-sleigh-body,
-.xmas-deer {
-  fill: #0a1611;
-}
-
-.xmas-stroke {
+.xs-hoof {
   fill: none;
-  stroke: #0a1611;
-  stroke-width: 2.4;
+  stroke: #3a2010;
+  stroke-width: 3.4;
   stroke-linecap: round;
 }
 
-.xmas-rein {
-  stroke-width: 1;
-  stroke: #d9b45a;
+.xs-fur {
+  fill: #b9783f;
 }
 
-.xmas-nose {
-  fill: #ff4a4a;
+.xs-belly {
+  fill: #e3b98a;
 }
 
-.xmas-pompom {
-  fill: #f4efe4;
+.xs-ear {
+  fill: #a2622d;
+}
+
+.xs-tail {
+  fill: #f1dcc0;
+}
+
+.xs-leg {
+  fill: none;
+  stroke: #8e5527;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.xs-leg--far {
+  stroke: #6f4220;
+}
+
+.xs-antler {
+  fill: none;
+  stroke: #e9cf9c;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.xs-collar {
+  fill: none;
+  stroke: #d8323c;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.xs-bell {
+  fill: #ffd76a;
+}
+
+.xs-eye {
+  fill: #2a1608;
+}
+
+.xs-snout {
+  fill: #3a2010;
+}
+
+.xs-nose {
+  fill: #ff3b3b;
+}
+
+.xs-rein {
+  fill: none;
+  stroke: #e9c46a;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.xs-trim {
+  fill: none;
+  stroke: #ffd98a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.xs-trim--soft {
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+
+.xs-runner {
+  fill: none;
+  stroke: #f2c75c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.xs-sack {
+  fill: #9a6a3a;
+}
+
+.xs-sack-tie {
+  fill: none;
+  stroke: #5f3f1f;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.xs-gift {
+  fill: #3aa76d;
+}
+
+.xs-gift-bow {
+  fill: none;
+  stroke: #ffd76a;
+  stroke-width: 1.2;
+}
+
+.xs-skin {
+  fill: #f2c7a2;
+}
+
+.xs-white {
+  fill: #fbf7ee;
+}
+
+.xs-mitt {
+  fill: #1f3a2d;
 }
 
 @keyframes xmas-fly {
   0% {
-    transform: translate(calc(100vw + 40px), 16vh) rotate(-3deg);
+    transform: translateX(calc(100vw + 40px));
   }
-  8% {
-    transform: translate(60vw, 10vh) rotate(-1deg);
-  }
-  16% {
-    transform: translate(20vw, 13vh) rotate(-4deg);
-  }
-  24%,
+  41%,
   100% {
-    transform: translate(-300px, 6vh) rotate(-2deg);
+    transform: translateX(-560px);
+  }
+}
+
+@keyframes xmas-wave {
+  from {
+    transform: translateY(8vh);
+  }
+  to {
+    transform: translateY(15vh);
+  }
+}
+
+@keyframes xmas-tilt {
+  from {
+    transform: rotate(5deg);
+  }
+  to {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes xmas-leap {
+  from {
+    transform: translateY(-5%) rotate(3deg);
+  }
+  to {
+    transform: translateY(5%) rotate(-3deg);
+  }
+}
+
+@keyframes xmas-leg-front {
+  from {
+    transform: rotate(64deg);
+  }
+  to {
+    transform: rotate(-34deg);
+  }
+}
+
+@keyframes xmas-leg-rear {
+  from {
+    transform: rotate(-64deg);
+  }
+  to {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes xmas-sway {
+  from {
+    transform: translateY(-4%) rotate(-2deg);
+  }
+  to {
+    transform: translateY(4%) rotate(2deg);
+  }
+}
+
+@keyframes xmas-trail {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
   }
 }
 
@@ -293,18 +534,299 @@
   filter: drop-shadow(0 0 4px rgba(255, 215, 106, 0.9));
 }
 
-/* Schneehaube auf dem Dock */
+/* Schneedecke auf dem Dock */
 :root[data-season='christmas'] .mobile-bottom-navigation::after {
   content: '';
   position: absolute;
-  top: -7px;
-  left: 14px;
-  right: 14px;
-  height: 16px;
+  top: -20px;
+  left: 12px;
+  right: 12px;
+  height: 34px;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 16' preserveAspectRatio='none'%3E%3Cpath d='M0 9C10 2 30 3 44 6s30-4 48-2 26 6 42 4 32-6 50-4 30 6 46 3 40-5 70 2v7H0Z' fill='%23f6f2ea'/%3E%3Cpath d='M58 8c2 4 3 7 1 8-2 0-2-3-1-8ZM176 7c2 3 2 6 0 7-2-1-1-4 0-7Z' fill='%23f6f2ea'/%3E%3C/svg%3E")
-    no-repeat center / 100% 100%;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='34' viewBox='0 0 280 34'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='34'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23fbfaf6'/%3E%3Cstop offset='.62' stop-color='%23eef1f4'/%3E%3Cstop offset='.76' stop-color='%23cfdcea'/%3E%3Cstop offset='1' stop-color='%239db6d3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 12C10 7 22 5 36 6S58 13 72 13 92 3 112 3.5 140 12 152 12.5 168 8 182 8.5 204 14.5 216 14 238 6 252 7 272 15 280 12V22C274 24.5 268 25 262 24C256 23 252 21.5 246 21.5C240 21.5 238 23 236 25C235.5 28 235 31.5 232 32C229 31.5 229 27 228 24C226 22 220 21.5 212 22C204 22.5 200 26 192 26C184 26 182 22.5 174 22C166 21.5 160 23.5 152 24C146 24.4 142 22 136 21.8C128 21.5 126 24 124 25.5C123.5 27.5 123 29 121 29.2C119 29 118.5 27 118 24.5C116 22.5 108 21.5 98 22C88 22.5 84 25.5 74 25.5C64 25.5 62 22.5 52 22C42 21.5 36 23.5 28 24C18 24.6 8 21 0 22Z'/%3E%3Cpath fill='%23fff' d='M152 3.500q.4 2.600 3 3-2.600.4-3 3-.4-2.600-3-3 2.600-.4 3-3ZM218 6q.3 1.700 2 2-1.700.3-2 2-.3-1.700-2-2 1.700-.3 2-2Z'/%3E%3C/svg%3E")
+      repeat-x 0 0 / 280px 34px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='34' viewBox='0 0 200 34'%3E%3Cpath fill='%23c9d6e6' d='M0 10C12 6 26 5 40 6S66 12.5 80 12 104 5 124 6 152 13 166 12 190 13 200 10V22H0Z'/%3E%3C/svg%3E")
+      repeat-x 90px 0 / 200px 34px;
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34' viewBox='0 0 40 34'%3E%3Cpath d='M40 0C20 .5 1 9 0 21 0 26 12 34 40 34Z'/%3E%3C/svg%3E")
+      no-repeat left top / 40px 100%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34' viewBox='0 0 40 34'%3E%3Cpath d='M0 0C20 .5 39 9 40 21 40 26 28 34 0 34Z'/%3E%3C/svg%3E")
+      no-repeat right top / 40px 100%,
+    linear-gradient(#000 0 0) no-repeat center / calc(100% - 78px) 100%;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34' viewBox='0 0 40 34'%3E%3Cpath d='M40 0C20 .5 1 9 0 21 0 26 12 34 40 34Z'/%3E%3C/svg%3E")
+      no-repeat left top / 40px 100%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34' viewBox='0 0 40 34'%3E%3Cpath d='M0 0C20 .5 39 9 40 21 40 26 28 34 0 34Z'/%3E%3C/svg%3E")
+      no-repeat right top / 40px 100%,
+    linear-gradient(#000 0 0) no-repeat center / calc(100% - 78px) 100%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+}
+
+/* Schneemann auf dem Dock, reagiert aufs Antippen */
+.xmas-snowman {
+  position: absolute;
+  left: 14px;
+  bottom: calc(100% + 4px);
+  z-index: 1;
+  width: 44px;
+  aspect-ratio: 40 / 52;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 100%;
+  animation: xmas-snowman-idle 3.4s ease-in-out infinite alternate;
+}
+
+.xmas-snowman svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+
+.xmas-snowman__figure {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.xmas-snowman__body {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.xmas-snowman__arm {
+  top: 28.85%;
+  width: 30%;
+  height: 23.08%;
+}
+
+.xmas-snowman__arm--left {
+  left: 3.75%;
+  transform-origin: 91.7% 83.3%;
+}
+
+.xmas-snowman__arm--right {
+  left: 66.25%;
+  transform-origin: 8.3% 83.3%;
+}
+
+.xmas-snowman__hat {
+  left: 27.5%;
+  top: -0.5%;
+  width: 45%;
+  height: 19.23%;
+  transform-origin: 30% 100%;
+}
+
+.xmas-snowman__pile {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 26.9%;
+  opacity: 0;
+}
+
+.xmas-snowman__puff {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  pointer-events: none;
+}
+
+.xmas-snowman__flake {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  animation: xmas-snowman-flake 0.7s ease-out;
+}
+
+.xmas-snowman__flake--0 {
+  --dx: -26px;
+  --dy: -24px;
+}
+
+.xmas-snowman__flake--1 {
+  --dx: -16px;
+  --dy: -36px;
+}
+
+.xmas-snowman__flake--2 {
+  --dx: -4px;
+  --dy: -43px;
+}
+
+.xmas-snowman__flake--3 {
+  --dx: 8px;
+  --dy: -40px;
+}
+
+.xmas-snowman__flake--4 {
+  --dx: 18px;
+  --dy: -34px;
+}
+
+.xmas-snowman__flake--5 {
+  --dx: 28px;
+  --dy: -22px;
+}
+
+.xmas-snowman__flake--6 {
+  --dx: -31px;
+  --dy: -10px;
+}
+
+.xmas-snowman--hat .xmas-snowman__hat {
+  animation: xmas-snowman-hat 0.8s ease-in-out;
+}
+
+.xmas-snowman--wave .xmas-snowman__arm--right {
+  animation: xmas-snowman-wave 1.1s ease-in-out;
+}
+
+.xmas-snowman--jiggle .xmas-snowman__figure {
+  animation: xmas-snowman-jiggle 0.7s ease-in-out;
+}
+
+.xmas-snowman--crumble .xmas-snowman__figure {
+  animation: xmas-snowman-crumble 2.8s ease-in forwards;
+}
+
+.xmas-snowman--crumble .xmas-snowman__pile {
+  animation: xmas-snowman-pile 2.8s ease-out forwards;
+}
+
+.xmas-snowman--rise .xmas-snowman__figure {
+  animation: xmas-snowman-rise 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.xsm-twig {
+  fill: none;
+  stroke: #6b4526;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.xsm-scarf {
+  fill: #d8323c;
+}
+
+.xsm-scarf--tail {
+  fill: #b3222c;
+}
+
+.xsm-coal {
+  fill: #1c2420;
+}
+
+.xsm-smile {
+  fill: none;
+  stroke: #1c2420;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.xsm-carrot {
+  fill: #f08a2c;
+}
+
+.xsm-hat {
+  fill: #16211c;
+}
+
+.xsm-hat-band {
+  fill: #d8323c;
+}
+
+@keyframes xmas-snowman-idle {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes xmas-snowman-hat {
+  35%,
+  55% {
+    transform: translateY(-75%) rotate(-18deg);
+  }
+}
+
+@keyframes xmas-snowman-wave {
+  20%,
+  60% {
+    transform: rotate(-38deg);
+  }
+  40%,
+  80% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes xmas-snowman-jiggle {
+  20% {
+    transform: rotate(-9deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes xmas-snowman-crumble {
+  6% {
+    transform: scale(1.08, 0.9);
+  }
+  16% {
+    transform: scale(1.15, 0.25);
+    opacity: 1;
+  }
+  20%,
+  100% {
+    transform: scale(1.2, 0.1);
+    opacity: 0;
+  }
+}
+
+@keyframes xmas-snowman-pile {
+  12% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes xmas-snowman-rise {
+  from {
+    transform: scale(0.7, 0.1);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes xmas-snowman-flake {
+  from {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -313,7 +835,9 @@
   .xmas-layer *::after,
   .xmas-splash *,
   .xmas-splash *::before,
-  .xmas-splash *::after {
+  .xmas-splash *::after,
+  .xmas-snowman,
+  .xmas-snowman * {
     animation: none !important;
   }
 

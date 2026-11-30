@@ -102,34 +102,154 @@ export const Bauble = ({
   );
 };
 
-export const Sleigh = ({ className, style }: ArtProps) => (
-  <svg className={className} style={style} viewBox="0 0 236 60" aria-hidden="true">
-    <g className="xmas-sleigh-body" transform="translate(14 0)">
-      <path d="M118 30c2 10 10 16 26 16h46c8 0 14-4 16-12l3-14h-8l-3 10h-24l-2-12h-50Z" />
-      <path d="M112 52h92c6 0 10-3 12-8l3 1c-2 7-8 11-15 11h-92Z" />
-      <path d="M150 46v6M190 46v6" className="xmas-stroke" />
-      <path d="M170 14c0-6 4-10 9-10s9 4 9 10v6h-18Z" />
-      <path d="M174 6c2-6 8-7 14-2l4 6-6-2Z" />
-      <circle cx="194" cy="11" r="2" className="xmas-pompom" />
-      <path d="M154 20l6-10h10l-4 10Z" />
-    </g>
-    {[0, 1].map((i) => (
-      <g
-        key={i}
-        transform={`translate(${86 + i * 52} ${i ? 3 : 0}) scale(-1 1)`}
-        className="xmas-deer"
-      >
-        <path d="M24 28c0-6 6-9 14-9h20c6 0 10 3 10 8s-4 8-10 8H36c-8 0-12-2-12-7Z" />
-        <path d="M60 22l8-10c2-3 6-3 8-1l2 2-6 3-6 8Z" />
-        <path d="M74 10l2-8M76 6l5-3M72 9l-4-7M70 5l-4 0" className="xmas-stroke" />
-        <path d="M34 34l-6 12M40 34l2 13M54 34l6 11M60 33l10 8" className="xmas-stroke xmas-legs" />
-        <path d="M24 26l-4-3" className="xmas-stroke" />
-        {i === 0 && <circle cx="79" cy="12" r="2.4" className="xmas-nose" />}
+const DeerBody = ({ glow }: { glow?: string }) => (
+  <>
+    <path
+      d="M14 12C13 8 14 4 17 1M14.5 7l-4.5-3M15.5 4l4-.5M10 13C8 9 8 5 9.5 2M8.6 8l-4-2"
+      className="xs-antler"
+    />
+    <path
+      d="M16 35c0-5 5-8 13-8h16c7 0 11 3 11 8s-4 8-11 8H28c-7 0-12-3-12-8Z"
+      className="xs-fur"
+    />
+    <path
+      d="M19 38c3 3.5 7 5 11 5h14c4 0 7-1.2 9.5-3.5-3 1.5-7 2-11.5 2H30c-4.5 0-8-1.2-11-3.5Z"
+      className="xs-belly"
+    />
+    <path
+      d="M30 28C26 22 22 17 19 14 17 12 13 11.5 10 13l-6 4.5c-2 1.5-1.5 4 1 4.2l6-.5c2.5 3.5 4.5 8 6 13Z"
+      className="xs-fur"
+    />
+    <path d="M17 14.5l6-4-.8 6.5Z" className="xs-ear" />
+    <path d="M55.5 31.5c2-2.5 4-3.5 5.5-3.5.3 2.5-.7 4.5-3 6Z" className="xs-tail" />
+    <path d="M18.5 27.5l8-6.5" className="xs-collar" />
+    <circle cx="19.5" cy="29.5" r="2" className="xs-bell" />
+    <circle cx="10.5" cy="16.2" r="1" className="xs-eye" />
+    {glow ? (
+      <>
+        <circle cx="4" cy="19.5" r="7" fill={`url(#${glow})`} />
+        <circle cx="4" cy="19.5" r="2.6" className="xs-nose" />
+      </>
+    ) : (
+      <circle cx="4.4" cy="19.6" r="1.7" className="xs-snout" />
+    )}
+  </>
+);
+
+const SleighBody = ({ red }: { red: string }) => (
+  <>
+    <path d="M58 26C55 17 59 8 66 6.5 74 5 82 12 80 26Z" className="xs-sack" />
+    <path d="M63 8.5c3-2 6-2.5 9-1.5" className="xs-sack-tie" />
+    <rect
+      x="60"
+      y="1"
+      width="7"
+      height="7"
+      rx="1"
+      transform="rotate(-12 63 4)"
+      className="xs-gift"
+    />
+    <path d="M62.8 1.5l1.5 6.8M60 5.6l6.8-1.5" className="xs-gift-bow" />
+    <path d="M38 26C38 16 43 11 50 11s12 5 12 15Z" fill={red} />
+    <path d="M47 17l-11 5" fill="none" stroke={red} strokeWidth="5" strokeLinecap="round" />
+    <circle cx="35.5" cy="22.3" r="2.4" className="xs-mitt" />
+    <circle cx="48" cy="8" r="4.6" className="xs-skin" />
+    <path d="M43.3 8.5c0 6 2.5 9.5 5 9.5s4.8-3 4.8-8.5c-2.5 2-7 2-9.8-1Z" className="xs-white" />
+    <path d="M43.4 5.5c.5-5.5 7-7.5 10-3.5l6 6.5-6.5-2Z" fill={red} />
+    <rect x="42.6" y="4.3" width="11" height="2.6" rx="1.3" className="xs-white" />
+    <circle cx="59.6" cy="8.8" r="2" className="xs-white" />
+    <path
+      d="M6 15C6 28 13 41 28 41H70C79 41 85 35 85 26V9C85 6.5 83 5 80.5 5H74C74 16 69 25 58 25H30C21 25 17 20 15.5 12 14.8 8 6.5 8.5 6 15Z"
+      fill={red}
+    />
+    <path
+      d="M6 15C6.5 8.5 14.8 8 15.5 12 17 20 21 25 30 25H58C69 25 74 16 74 5H80.5C83 5 85 6.5 85 9"
+      className="xs-trim"
+    />
+    <path d="M14 33C19 37 24 37.5 30 37.5H68" className="xs-trim xs-trim--soft" />
+    <path d="M30 41v8M68 41v8M8 44c-5-1-7 5-1 5.5h72c7 0 11-3 13-8" className="xs-runner" />
+  </>
+);
+
+const SleighDefs = ({ id }: { id: string }) => (
+  <defs>
+    <linearGradient id={`${id}r`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#ef4b55" />
+      <stop offset="1" stopColor="#8e1220" />
+    </linearGradient>
+    <radialGradient id={`${id}n`}>
+      <stop offset="0" stopColor="#ff5a5a" stopOpacity="0.85" />
+      <stop offset="1" stopColor="#ff5a5a" stopOpacity="0" />
+    </radialGradient>
+  </defs>
+);
+
+const REINS = 'M236 40C214 36 198 37 176 42M146 41C132 37 124 37 114 42M84 46C70 40 62 40 52 44';
+const TEAM = [
+  { x: 2, y: 10 },
+  { x: 64, y: 4 },
+  { x: 126, y: 9 },
+];
+
+export const Sleigh = ({ className, style }: ArtProps) => {
+  const id = useId().replace(/:/g, '');
+  return (
+    <svg className={className} style={style} viewBox="0 0 300 78" aria-hidden="true">
+      <SleighDefs id={id} />
+      <path d={REINS} className="xs-rein" />
+      {TEAM.map((deer, i) => (
+        <g key={i} transform={`translate(${deer.x} ${deer.y})`}>
+          <path d="M26 41l-10 2-6 4M48 40l10 3 6 6" className="xs-leg xs-leg--far" />
+          <DeerBody glow={i === 0 ? `${id}n` : undefined} />
+          <path d="M23 41l-9 6-6-2M51 40l7 8 2 7" className="xs-leg" />
+        </g>
+      ))}
+      <g transform="translate(200 20)">
+        <SleighBody red={`url(#${id}r)`} />
       </g>
-    ))}
-    <path d="M62 27Q72 31 82 27M114 27Q124 32 132 30" className="xmas-stroke xmas-rein" />
+    </svg>
+  );
+};
+
+const Leg = ({ pos }: { pos: string }) => (
+  <svg className={`xmas-leg xmas-leg--${pos}`} viewBox="0 0 12 24">
+    <path d="M6 3l.7 9-1.2 8.5" className={`xs-leg${pos.endsWith('far') ? ' xs-leg--far' : ''}`} />
+    <path d="M5.6 19.4l-.2 1.6" className="xs-hoof" />
   </svg>
 );
+
+export const FlyingSleigh = () => {
+  const id = useId().replace(/:/g, '');
+  return (
+    <div className="xmas-team" aria-hidden="true">
+      <svg className="xmas-team__reins" viewBox="0 0 300 78">
+        <path d={REINS} className="xs-rein" />
+      </svg>
+      {TEAM.map((deer, i) => (
+        <div
+          key={i}
+          className={`xmas-team__deer xmas-team__deer--${i}`}
+          style={{ left: `${deer.x / 3}%`, top: `${(deer.y / 78) * 100}%` }}
+        >
+          <Leg pos="front-far" />
+          <Leg pos="rear-far" />
+          <svg className="xmas-team__body" viewBox="0 0 66 62">
+            {i === 0 && <SleighDefs id={id} />}
+            <DeerBody glow={i === 0 ? `${id}n` : undefined} />
+          </svg>
+          <Leg pos="front" />
+          <Leg pos="rear" />
+        </div>
+      ))}
+      <div className="xmas-team__sleigh">
+        <svg viewBox="0 0 92 52">
+          <SleighDefs id={`${id}s`} />
+          <SleighBody red={`url(#${id}sr)`} />
+        </svg>
+      </div>
+    </div>
+  );
+};
 
 export const PineTree = ({ className, style, star }: ArtProps & { star?: boolean }) => (
   <svg className={className} style={style} viewBox="0 0 60 90" aria-hidden="true">

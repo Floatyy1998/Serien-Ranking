@@ -25,8 +25,10 @@ import { setAppBadge } from '../../services/app/nativeShell';
 import { syncAppBadgeAcrossDevices } from '../../services/notifications/badgeSync';
 import { t } from '../../services/i18n';
 import { colors } from '../../theme/colors';
+import { activeSeason } from '../../theme/seasonalThemes';
 import { PetWidget } from '../pet';
 import { withCoinEgg } from '../reading/coinEasterEgg';
+import { DockSnowman } from '../seasonal/christmas/DockSnowman';
 import { NAV_SLOT_ICONS } from './navSlotIcons';
 import { scrollPageToTop } from './pageScroller';
 import './BottomNavigation.css';
@@ -44,7 +46,8 @@ interface NavItem {
 export const BottomNavigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  useTheme();
+  const { userConfig } = useTheme();
+  const snowman = !!userConfig && activeSeason(userConfig) === 'christmas';
   const { user } = useAuth() || {};
   const petEnabled = usePetEnabled();
   const { unreadRequestsCount } = useOptimizedFriends();
@@ -235,6 +238,7 @@ export const BottomNavigation = () => {
       {petEnabled && <PetWidget unwatchedToday={unwatchedToday} />}
 
       <nav className="mobile-bottom-navigation" aria-label={t('Hauptnavigation')}>
+        {snowman && <DockSnowman />}
         <div
           className="nav-container"
           role="tablist"

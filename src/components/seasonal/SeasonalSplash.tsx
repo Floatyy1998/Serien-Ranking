@@ -1,7 +1,7 @@
 import { t } from '../../services/i18n';
 import type { SeasonId } from '../../theme/seasonalThemes';
 import { Bat, Cobweb, Graveyard, PeekingSkull, SkeletonHand, Spider } from './spooky/SpookyArt';
-import { LightString, PineTree, Sleigh } from './christmas/ChristmasArt';
+import { FlyingSleigh, LightString, PineTree } from './christmas/ChristmasArt';
 import { Snowfall } from './christmas/ChristmasLayer';
 import { FireworkBurst, Skyline, Sparkle } from './newyear/NewYearArt';
 import { Confetti } from './newyear/NewYearLayer';
@@ -82,7 +82,9 @@ const ChristmasSplash = () => (
         <LightString key={i} offset={i} />
       ))}
     </div>
-    <Sleigh className="xmas-splash__sleigh" />
+    <div className="xmas-splash__sleigh">
+      <FlyingSleigh />
+    </div>
     <svg className="xmas-splash__hills" viewBox="0 0 360 70" preserveAspectRatio="none">
       <path d="M0 30Q60 10 130 24T260 18T360 26V70H0Z" fill="#c9d6dc" />
       <path d="M0 46Q80 26 170 40T360 36V70H0Z" fill="#eef3f5" />

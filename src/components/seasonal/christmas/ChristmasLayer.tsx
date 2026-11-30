@@ -1,4 +1,4 @@
-import { Bauble, LightString, Sleigh } from './ChristmasArt';
+import { Bauble, FlyingSleigh, LightString } from './ChristmasArt';
 import '../seasonal.css';
 import './christmas.css';
 
@@ -39,7 +39,11 @@ export const ChristmasLayer = () => (
     </div>
 
     <div className="xmas-flight">
-      <Sleigh className="xmas-flight__sleigh" />
+      <div className="xmas-flight__wave">
+        <div className="xmas-flight__tilt">
+          <FlyingSleigh />
+        </div>
+      </div>
     </div>
   </div>
 );

@@ -41,6 +41,7 @@ import './petStage.css';
 
 const GROUND_INSET = 3;
 const PS = 2.5;
+const snowmanReserve = () => (document.documentElement.dataset.season === 'christmas' ? 52 : 0);
 const POS_KEY = 'petStageX';
 const LETTER_KEY = 'petLetterDay';
 const RECENT_KEY = 'petRecentEpisodes';
@@ -381,7 +382,7 @@ export const PetStage = ({
       }
       geoRef.current = {
         width,
-        minX: dockLeft + 30,
+        minX: dockLeft + 30 + snowmanReserve(),
         maxX: dockRight - 30,
         dockTop,
         dockLeft,

@@ -275,10 +275,17 @@
 
 .season-scene--christmas .xmas-snow__layer--near {
   --tile: 150px;
+  --fall: 8.5s;
 }
 
 .season-scene--christmas .xmas-snow__layer--mid {
   --tile: 110px;
+  --fall: 12s;
+}
+
+.season-scene--christmas .xmas-snow__layer--far {
+  --tile: 150px;
+  --fall: 17s;
 }
 
 .xmas-scene__lights {
