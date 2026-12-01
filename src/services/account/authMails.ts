@@ -25,16 +25,29 @@ export async function requestPasswordResetMail(email: string): Promise<void> {
   }
 }
 
+/** Der Server hat in den letzten Minuten schon mehrere Links verschickt — dann geht auch kein Ersatzversand raus. */
+export class MailLimitError extends Error {
+  constructor() {
+    super('mail limit');
+    this.name = 'MailLimitError';
+  }
+}
+
+export const isMailLimitError = (error: unknown): boolean =>
+  error instanceof MailLimitError ||
+  (error as { code?: string } | null)?.code === 'auth/too-many-requests';
+
 export async function requestVerificationMail(user: firebase.User): Promise<void> {
-  try {
-    const res = await backendFetch('/auth/verify-mail', {
+  const res = await backendFetch(
+    '/auth/verify-mail',
+    {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lang: appLocale }),
-    });
-    if (res.ok) return;
-    throw new Error(`verify-mail ${res.status}`);
-  } catch {
-    await user.sendEmailVerification();
-  }
+    },
+    { quietStatuses: [429] }
+  ).catch(() => null);
+  if (res?.ok) return;
+  if (res?.status === 429) throw new MailLimitError();
+  await user.sendEmailVerification();
 }

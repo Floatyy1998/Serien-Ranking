@@ -1,13 +1,13 @@
-import { Email, Warning } from '@mui/icons-material';
+import { Email } from '@mui/icons-material';
 import { Button, Tooltip } from '@mui/material';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { requestVerificationMail } from '../../services/account/authMails';
+import { EmailVerificationContext } from '../../contexts/EmailVerificationContext';
+import { isMailLimitError, requestVerificationMail } from '../../services/account/authMails';
 import { markManualSignOut } from '../../services/errorReporting/authDiagnostics';
-import { commonStyles } from '../../theme';
 import { useTheme } from '../../contexts/ThemeContext';
 import { t } from '../../services/i18n';
 import { showToast } from '../../lib/interaction/toast';
@@ -16,14 +16,30 @@ interface EmailVerificationBannerProps {
   children: React.ReactNode;
 }
 
+const RESEND_COOLDOWN_MS = 60_000;
+const GRACE_MS = 2 * 24 * 60 * 60 * 1000;
+
+/** Zwei Tage Schonfrist mit Erinnerung auf der Startseite (EmailVerifyCard), danach sperrt der Dialog — der Wechsel greift erst beim nächsten App-Start. */
 export const EmailVerificationBanner = ({ children }: EmailVerificationBannerProps) => {
   const auth = useAuth();
   const { currentTheme } = useTheme();
   const user = auth?.user;
   const [isVerified, setIsVerified] = useState<boolean | null>(user?.emailVerified ?? null);
   const [mountNow] = useState(() => Date.now());
-  const [loading] = useState(false); // Kein initiales Loading
+  // Direkt nach der Registrierung ist die erste Mail noch unterwegs.
+  const [resendFreeAt, setResendFreeAt] = useState(() => {
+    const createdAt = Date.parse(user?.metadata?.creationTime || '') || 0;
+    const rest = createdAt + RESEND_COOLDOWN_MS - mountNow;
+    return mountNow + Math.min(Math.max(rest, 0), RESEND_COOLDOWN_MS);
+  });
+  const [resendBlocked, setResendBlocked] = useState(() => resendFreeAt > mountNow);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!resendBlocked) return;
+    const timer = setTimeout(() => setResendBlocked(false), Math.max(0, resendFreeAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [resendBlocked, resendFreeAt]);
 
   useEffect(() => {
     if (user) {
@@ -68,17 +84,28 @@ export const EmailVerificationBanner = ({ children }: EmailVerificationBannerPro
     return () => clearInterval(intervalId);
   }, [isVerified, user]);
 
-  const resendVerification = () => {
-    if (user) {
-      requestVerificationMail(user)
-        .then(() => {
-          showToast(t('Verifizierungslink wurde erneut gesendet.'), 4000);
-        })
-        .catch((error) => {
-          showToast(error.message, 4000, 'error');
-        });
-    }
-  };
+  const resend = useCallback(() => {
+    if (!user || resendBlocked) return;
+    setResendFreeAt(Date.now() + RESEND_COOLDOWN_MS);
+    setResendBlocked(true);
+    requestVerificationMail(user)
+      .then(() => {
+        showToast(t('Verifizierungslink wurde erneut gesendet.'), 4000);
+      })
+      .catch((error) => {
+        if (isMailLimitError(error)) {
+          showToast(
+            t(
+              'Es sind schon mehrere Links unterwegs. Schau bitte auch im Spam-Ordner nach und versuche es in ein paar Minuten erneut.'
+            ),
+            6000,
+            'info'
+          );
+          return;
+        }
+        showToast(error.message, 4000, 'error');
+      });
+  }, [user, resendBlocked]);
 
   const handleLogout = () => {
     markManualSignOut();
@@ -90,16 +117,6 @@ export const EmailVerificationBanner = ({ children }: EmailVerificationBannerPro
       });
   };
 
-  // NIEMALS einen Loading-Screen zeigen - alles wurde im SplashScreen erledigt
-  if (loading) {
-    return <>{children}</>;
-  }
-
-  // Schonfrist: 2 Tage nur sanfter Banner (App inkl. Onboarding voll nutzbar),
-  // ab Tag 3 kommt der harte Gate — sonst verifiziert niemand.
-  // `now` beim Mount eingefroren (Purity-Rule); der Übergang Banner→Gate
-  // greift damit beim nächsten App-Start nach Ablauf der Frist.
-  const GRACE_MS = 2 * 24 * 60 * 60 * 1000;
   const createdAt = Date.parse(user?.metadata?.creationTime || '') || mountNow;
   const graceExpired = mountNow - createdAt > GRACE_MS;
 
@@ -107,13 +124,19 @@ export const EmailVerificationBanner = ({ children }: EmailVerificationBannerPro
   const providerVerified = !!user?.providerData.some(
     (p) => p?.providerId === 'apple.com' || p?.providerId === 'google.com'
   );
-  if (providerVerified) {
-    return <>{children}</>;
-  }
+  const unverified = !!user && !isVerified && !providerVerified;
+  const gated = unverified && graceExpired;
+  const pending = unverified && !graceExpired;
+  const email = user?.email ?? null;
 
-  if (!isVerified && graceExpired) {
-    return (
-      <>
+  const state = useMemo(
+    () => ({ pending, email, resendBlocked, resend }),
+    [pending, email, resendBlocked, resend]
+  );
+
+  return (
+    <EmailVerificationContext.Provider value={state}>
+      {gated && (
         <div
           style={{
             position: 'fixed',
@@ -155,19 +178,25 @@ export const EmailVerificationBanner = ({ children }: EmailVerificationBannerPro
                 'Um alle Funktionen weiter nutzen zu können, musst du deine Email-Adresse verifizieren. Überprüfe dein Postfach und klicke auf den Verifizierungslink.'
               )}
             </p>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+            <div
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}
+            >
               <Tooltip title={t('Verifizierungslink erneut senden')} arrow>
-                <Button
-                  variant="contained"
-                  onClick={resendVerification}
-                  sx={{
-                    backgroundColor: 'var(--theme-primary)',
-                    color: currentTheme.background.default,
-                    '&:hover': { backgroundColor: 'var(--theme-accent)' },
-                  }}
-                >
-                  {t('Link erneut senden')}
-                </Button>
+                <span>
+                  <Button
+                    variant="contained"
+                    onClick={resend}
+                    disabled={resendBlocked}
+                    sx={{
+                      whiteSpace: 'nowrap',
+                      backgroundColor: 'var(--theme-primary)',
+                      color: currentTheme.background.default,
+                      '&:hover': { backgroundColor: 'var(--theme-accent)' },
+                    }}
+                  >
+                    {t('Link erneut senden')}
+                  </Button>
+                </span>
               </Tooltip>
               <Tooltip title={t('Vom Account abmelden')} arrow>
                 <Button
@@ -188,81 +217,8 @@ export const EmailVerificationBanner = ({ children }: EmailVerificationBannerPro
             </div>
           </div>
         </div>
-        {children}
-      </>
-    );
-  }
-
-  // Innerhalb der Schonfrist: sanfter Reminder, Banner oben, App voll nutzbar.
-  // Der 5s-Poll lässt den Banner von selbst verschwinden, sobald der Link in
-  // der Mail geklickt wurde.
-  if (!isVerified) {
-    return (
-      <>
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 9999,
-            background: `linear-gradient(90deg, ${currentTheme.status?.error || '#ef4444'}, #ff6b7a)`,
-            color: currentTheme.text.secondary,
-            padding: '10px 16px',
-            ...commonStyles.flexBetween,
-            flexWrap: 'wrap',
-            gap: '8px',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.08)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-            <Warning style={{ fontSize: '20px', flexShrink: 0 }} />
-            <span style={{ fontWeight: '500', fontSize: '14px' }}>
-              {t('Email nicht verifiziert – bitte überprüfe dein Postfach')}
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
-            <Tooltip title={t('Verifizierungslink erneut senden')} arrow>
-              <Button
-                variant="contained"
-                size="small"
-                onClick={resendVerification}
-                startIcon={<Email style={{ fontSize: '16px' }} />}
-                sx={{
-                  backgroundColor: 'rgba(255,255,255,0.2)',
-                  color: currentTheme.text.secondary,
-                  '&:hover': {
-                    backgroundColor: 'rgba(255,255,255,0.3)',
-                  },
-                }}
-              >
-                {t('Erneut senden')}
-              </Button>
-            </Tooltip>
-            <Tooltip title={t('Vom Account abmelden')} arrow>
-              <Button
-                variant="outlined"
-                size="small"
-                onClick={handleLogout}
-                sx={{
-                  borderColor: 'rgba(255,255,255,0.5)',
-                  color: currentTheme.text.secondary,
-                  '&:hover': {
-                    borderColor: 'white',
-                    backgroundColor: 'rgba(255,255,255,0.1)',
-                  },
-                }}
-              >
-                {t('Abmelden')}
-              </Button>
-            </Tooltip>
-          </div>
-        </div>
-
-        <div style={{ paddingTop: '52px' }}>{children}</div>
-      </>
-    );
-  }
-
-  return <>{children}</>;
+      )}
+      {children}
+    </EmailVerificationContext.Provider>
+  );
 };

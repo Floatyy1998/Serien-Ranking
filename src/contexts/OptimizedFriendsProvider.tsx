@@ -27,6 +27,8 @@ import { clearFriendSeriesCache } from '../hooks/social/useFriendSeriesList';
 import { clearFriendTitleRatingsCache } from '../hooks/social/useFriendTitleRatings';
 import { onValue } from '../services/db/subscribeValue';
 import { isFeedOnlyActivity } from '../lib/social/activityBundles';
+import { showToast } from '../lib/interaction/toast';
+import { t } from '../services/i18n';
 
 /** Stabile, sortierte UID-Liste — der Rohknoten ist bei jedem Delta neu. */
 const friendIdsOf = (data: Record<string, Friend> | null | undefined): string[] =>
@@ -625,18 +627,50 @@ export const OptimizedFriendsProvider = ({ children }: { children: React.ReactNo
     [user]
   );
 
+  const respondingRef = useRef(new Set<string>());
+
   const acceptFriendRequest = useCallback(
     async (requestId: string): Promise<void> => {
-      if (!user) return;
-      await acceptFriendRequestOp(user, requestId, setFriendRequests, refetchFriends);
+      if (!user || respondingRef.current.has(requestId)) return;
+      respondingRef.current.add(requestId);
+      try {
+        const outcome = await acceptFriendRequestOp(
+          user,
+          requestId,
+          setFriendRequests,
+          refetchFriends
+        );
+        if (outcome === 'reversed') {
+          showToast(
+            t('Diese Anfrage war nicht mehr gültig. Stattdessen ging eine Anfrage von dir raus.'),
+            5000,
+            'info'
+          );
+        } else if (outcome === 'gone') {
+          showToast(t('Diese Anfrage gibt es nicht mehr.'), 4000, 'info');
+        }
+      } catch (error) {
+        console.error('Failed to accept friend request:', error);
+        showToast(t('Annehmen hat nicht geklappt — versuch es nochmal.'), 4000, 'error');
+      } finally {
+        respondingRef.current.delete(requestId);
+      }
     },
     [user, refetchFriends]
   );
 
   const declineFriendRequest = useCallback(
     async (requestId: string): Promise<void> => {
-      if (!user) return;
-      await declineFriendRequestOp(user.uid, requestId, setFriendRequests);
+      if (!user || respondingRef.current.has(requestId)) return;
+      respondingRef.current.add(requestId);
+      try {
+        await declineFriendRequestOp(user.uid, requestId, setFriendRequests);
+      } catch (error) {
+        console.error('Failed to decline friend request:', error);
+        showToast(t('Ablehnen hat nicht geklappt — versuch es nochmal.'), 4000, 'error');
+      } finally {
+        respondingRef.current.delete(requestId);
+      }
     },
     [user]
   );

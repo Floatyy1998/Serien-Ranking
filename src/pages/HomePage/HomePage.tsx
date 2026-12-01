@@ -46,6 +46,7 @@ import { useRewatchHandler } from './hooks/useRewatchHandler';
 import { useUnifiedNotifications } from './hooks/useUnifiedNotifications';
 import { GreetingSection } from './sections/GreetingSection';
 import { AdminMessageBanner } from './cards/AdminMessageBanner';
+import { EmailVerifyCard } from './cards/EmailVerifyCard';
 import { useGreetingIdentity } from './hooks/useGreetingIdentity';
 import { FocusSuggestionCard } from './cards/FocusSuggestionCard';
 import { CustomizeHomeLink } from './cards/CustomizeHomeLink';
@@ -437,6 +438,8 @@ export const HomePage: React.FC = () => {
       />
 
       <WrappedNotification />
+
+      <EmailVerifyCard />
 
       <AdminMessageBanner />
 

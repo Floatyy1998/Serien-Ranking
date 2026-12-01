@@ -87,6 +87,11 @@ const dict: Record<string, string> = {
   Freund: 'Ami',
   '{name} entfernen': 'Retirer {name}',
   'Keine offenen Anfragen': 'Aucune demande en attente',
+  'Diese Anfrage war nicht mehr gültig. Stattdessen ging eine Anfrage von dir raus.':
+    "Cette demande n'était plus valide. Une demande de votre part a été envoyée à la place.",
+  'Diese Anfrage gibt es nicht mehr.': "Cette demande n'existe plus.",
+  'Annehmen hat nicht geklappt — versuch es nochmal.': "Impossible d'accepter — réessayez.",
+  'Ablehnen hat nicht geklappt — versuch es nochmal.': 'Impossible de refuser — réessayez.',
   'Hier siehst du eingehende und gesendete Freundschaftsanfragen.':
     "Les demandes d'ami reçues et envoyées s'affichent ici.",
   Eingehend: 'Reçues',

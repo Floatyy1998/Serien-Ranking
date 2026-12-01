@@ -201,10 +201,11 @@ async function post<T>(
       // Ein 429 der Ratenbremse würde durch die Wiederholung nur doppelt zählen.
       if (err.status === 429) break;
       // Kam der Fehler erst nach Sekunden, hat der Server vergeblich auf Hardcover gewartet: Die Wiederholung
-      // hinge genauso lange — lieber sofort die Ersatzquellen. Der erste Versuch war still, deshalb hier melden.
+      // hinge genauso lange — lieber sofort die Ersatzquellen. Der erste Versuch war still, deshalb hier melden;
+      // Verbindungsfehler und abgelaufene Fristen (ohne Status) meldet backendFetch schon selbst.
       // Danach weist der Server jede Abfrage für die Dauer der Schonfrist sofort ab: so lange gar nicht erst fragen.
       if (round === 0 && Date.now() - startedAt >= SLOW_FAILURE_MS) {
-        if (!background && startedAt >= outageNotedAt) {
+        if (!background && err.status && startedAt >= outageNotedAt) {
           reportSlowFailure(path, err, Date.now() - startedAt);
         }
         outageNotedAt = Date.now();

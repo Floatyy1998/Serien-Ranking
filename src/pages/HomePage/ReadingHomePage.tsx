@@ -12,6 +12,7 @@ import { usesArea } from '../../lib/reading/readingMedium';
 import { t } from '../../services/i18n';
 import { useBookYear } from '../Books/hooks/useBookYear';
 import { AdminMessageBanner } from './cards/AdminMessageBanner';
+import { EmailVerifyCard } from './cards/EmailVerifyCard';
 import { useGreetingIdentity } from './hooks/useGreetingIdentity';
 import { useHomeConfig } from './hooks/useHomeConfig';
 import { useUnifiedNotifications } from './hooks/useUnifiedNotifications';
@@ -112,6 +113,7 @@ export const ReadingHomePage = () => {
       />
 
       <WrappedNotification />
+      <EmailVerifyCard />
       <AdminMessageBanner />
 
       <ReadingHomeSections

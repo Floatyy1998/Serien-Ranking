@@ -183,11 +183,14 @@ const dict: Record<string, string> = {
   'aktuelle Seite': 'página atual',
   Hauptnavigation: 'Navegação principal',
   Seitennavigation: 'Navegação da página',
+  'Es sind schon mehrere Links unterwegs. Schau bitte auch im Spam-Ordner nach und versuche es in ein paar Minuten erneut.':
+    'Já há vários links a caminho. Confira também a pasta de spam e tente de novo em alguns minutos.',
+  'Bestätige deine E-Mail-Adresse': 'Confirme o seu e-mail',
+  'Der Link liegt in deinem Postfach. Ohne Bestätigung wird dein Zugang nach zwei Tagen gesperrt.':
+    'O link está na sua caixa de entrada. Sem confirmação, o seu acesso será bloqueado depois de dois dias.',
+  'Link gesendet': 'Link enviado',
   'Verifizierungslink wurde erneut gesendet.': 'Link de verificação reenviado.',
-  'Email nicht verifiziert – bitte überprüfe dein Postfach':
-    'E-mail não verificado – confira sua caixa de entrada',
   'Verifizierungslink erneut senden': 'Reenviar link de verificação',
-  'Erneut senden': 'Reenviar',
   'Vom Account abmelden': 'Sair da conta',
   'Email-Verifizierung erforderlich': 'Verificação de e-mail necessária',
   'Um alle Funktionen nutzen zu können, musst du deine Email-Adresse verifizieren. Überprüfe dein Postfach und klicke auf den Verifizierungslink.':

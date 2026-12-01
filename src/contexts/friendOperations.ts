@@ -98,6 +98,33 @@ export async function sendFriendRequestOp(
   return true;
 }
 
+/** `reversed`: Die Anfrage war nicht mehr annehmbar, stattdessen ging eine eigene an den Absender. */
+export type AcceptOutcome = 'accepted' | 'reversed' | 'gone';
+
+const isPermissionDenied = (error: unknown): boolean =>
+  (error as { code?: string } | null)?.code === 'PERMISSION_DENIED' ||
+  /permission[_ ]denied/i.test((error as Error | null)?.message ?? '');
+
+/** Ohne Consent-Marker des Absenders (Anfrage von vor dem 06.07.2026, zurückgezogene Dublette) verweigern die Rules das Annehmen dauerhaft. */
+async function replaceUnacceptableRequest(
+  user: { uid: string; displayName: string | null; email: string | null },
+  requestId: string,
+  fromUserId: string,
+  fromUsername: string,
+  setFriendRequests: React.Dispatch<React.SetStateAction<FriendRequest[]>>
+): Promise<AcceptOutcome> {
+  await dbRef(`friendRequests/${requestId}`)
+    .update({ status: 'declined', respondedAt: serverTimestamp() })
+    .catch(() => {});
+  setFriendRequests((prev) => prev.filter((req) => req.id !== requestId));
+  const senderExists = await dbGet(`userSearchIndex/${fromUserId}`)
+    .then((entry) => !!entry)
+    .catch(() => false);
+  if (!senderExists) return 'gone';
+  const sent = await sendFriendRequestOp(user, fromUsername, fromUserId).catch(() => false);
+  return sent ? 'reversed' : 'gone';
+}
+
 export async function acceptFriendRequestOp(
   user: {
     uid: string;
@@ -108,10 +135,15 @@ export async function acceptFriendRequestOp(
   requestId: string,
   setFriendRequests: React.Dispatch<React.SetStateAction<FriendRequest[]>>,
   refetchFriends: () => void
-): Promise<void> {
-  const request = await dbGet<{ fromUserId: string }>(`friendRequests/${requestId}`);
+): Promise<AcceptOutcome> {
+  const request = await dbGet<{ fromUserId: string; fromUsername?: string }>(
+    `friendRequests/${requestId}`
+  );
 
-  if (!request) return;
+  if (!request) {
+    setFriendRequests((prev) => prev.filter((req) => req.id !== requestId));
+    return 'gone';
+  }
 
   // Punkt-Reads statt Vollknoten-Read: users/$other ist unter den gehärteten
   // Rules nicht mehr komplett lesbar — username/displayName/photoURL bleiben
@@ -144,27 +176,38 @@ export async function acceptFriendRequestOp(
   // Alle vier Writes atomar: getrennt ausgeführt konnte ein Teil-Fehlschlag
   // (z.B. fehlender Consent-Marker → PERMISSION_DENIED beim Gegenseiten-Write)
   // eine asymmetrische Freundschaft + ewig "pending" Request hinterlassen.
-  await dbUpdate({
-    [userPath(user.uid, 'friends', request.fromUserId)]: {
-      uid: request.fromUserId,
-      email: fromEmail ?? null,
-      username: fromUsername || 'unknown',
-      displayName: fromDisplayName || fromUsername || null,
-      photoURL: fromPhotoURL || null,
-      friendsSince: serverTimestamp(),
-    },
-    [userPath(request.fromUserId, 'friends', user.uid)]: {
-      uid: user.uid,
-      email: user.email,
-      username: ownUsername || 'unknown',
-      displayName: ownDisplayName || ownUsername || user.displayName,
-      photoURL: ownPhotoURL || user.photoURL || null,
-      friendsSince: serverTimestamp(),
-    },
-    [`friendRequests/${requestId}/status`]: 'accepted',
-    [`friendRequests/${requestId}/respondedAt`]: serverTimestamp(),
-    [userPath(request.fromUserId, 'sentRequestTo', user.uid)]: null,
-  });
+  try {
+    await dbUpdate({
+      [userPath(user.uid, 'friends', request.fromUserId)]: {
+        uid: request.fromUserId,
+        email: fromEmail ?? null,
+        username: fromUsername || 'unknown',
+        displayName: fromDisplayName || fromUsername || null,
+        photoURL: fromPhotoURL || null,
+        friendsSince: serverTimestamp(),
+      },
+      [userPath(request.fromUserId, 'friends', user.uid)]: {
+        uid: user.uid,
+        email: user.email,
+        username: ownUsername || 'unknown',
+        displayName: ownDisplayName || ownUsername || user.displayName,
+        photoURL: ownPhotoURL || user.photoURL || null,
+        friendsSince: serverTimestamp(),
+      },
+      [`friendRequests/${requestId}/status`]: 'accepted',
+      [`friendRequests/${requestId}/respondedAt`]: serverTimestamp(),
+      [userPath(request.fromUserId, 'sentRequestTo', user.uid)]: null,
+    });
+  } catch (error) {
+    if (!isPermissionDenied(error)) throw error;
+    return replaceUnacceptableRequest(
+      user,
+      requestId,
+      request.fromUserId,
+      String(fromUsername || request.fromUsername || ''),
+      setFriendRequests
+    );
+  }
 
   // Remove the request from local state immediately
   setFriendRequests((prev) => prev.filter((req) => req.id !== requestId));
@@ -185,6 +228,8 @@ export async function acceptFriendRequestOp(
       console.error('Badge-Check Fehler nach Friend-Request:', badgeError);
     }
   }, 1000);
+
+  return 'accepted';
 }
 
 export async function declineFriendRequestOp(
@@ -195,10 +240,12 @@ export async function declineFriendRequestOp(
   // fromUserId lesen, um den Consent-Marker des Absenders aufzuräumen.
   const request = await dbGet<{ fromUserId: string }>(`friendRequests/${requestId}`);
 
-  await dbRef(`friendRequests/${requestId}`).update({
-    status: 'declined',
-    respondedAt: serverTimestamp(),
-  });
+  if (request) {
+    await dbRef(`friendRequests/${requestId}`).update({
+      status: 'declined',
+      respondedAt: serverTimestamp(),
+    });
+  }
 
   if (request?.fromUserId) {
     try {

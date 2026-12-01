@@ -97,6 +97,11 @@ const dict: Record<string, string> = {
 
   // Requests tab
   'Keine offenen Anfragen': 'No pending requests',
+  'Diese Anfrage war nicht mehr gültig. Stattdessen ging eine Anfrage von dir raus.':
+    'This request was no longer valid. A request from you was sent instead.',
+  'Diese Anfrage gibt es nicht mehr.': 'This request no longer exists.',
+  'Annehmen hat nicht geklappt — versuch es nochmal.': "Couldn't accept — please try again.",
+  'Ablehnen hat nicht geklappt — versuch es nochmal.': "Couldn't decline — please try again.",
   'Hier siehst du eingehende und gesendete Freundschaftsanfragen.':
     'Incoming and sent friend requests show up here.',
   Eingehend: 'Incoming',

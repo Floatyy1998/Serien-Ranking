@@ -132,6 +132,23 @@ describe('hardcoverApi', () => {
     );
   });
 
+  it('meldet eine abgelaufene Frist nicht ein zweites Mal neben backendFetch und pausiert trotzdem', async () => {
+    vi.useFakeTimers();
+    backendFetch.mockImplementation(
+      (_path: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new Error('Fetch is aborted')));
+        })
+    );
+    const { hardcoverSearch, hardcoverReady } = await import('./hardcoverApi');
+    const assertion = expect(hardcoverSearch('harry')).rejects.toMatchObject({ code: 'network' });
+    await vi.advanceTimersByTimeAsync(20_000);
+    await assertion;
+    expect(backendFetch).toHaveBeenCalledTimes(1);
+    expect(captureError).not.toHaveBeenCalled();
+    expect(hardcoverReady()).toBe(false);
+  });
+
   it('lässt Hardcover nach einem Server-Timeout für die Schonfrist aus, statt jeden Tastendruck abzuschicken', async () => {
     vi.useFakeTimers();
     backendFetch.mockImplementation(async () => {

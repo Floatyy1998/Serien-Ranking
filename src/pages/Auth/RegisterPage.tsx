@@ -102,7 +102,7 @@ export const RegisterPage = () => {
           displayName: username,
         });
 
-        await requestVerificationMail(userCredential.user);
+        await requestVerificationMail(userCredential.user).catch(() => {});
         trackRegister('email');
         navigate('/');
       }

@@ -87,6 +87,11 @@ const dict: Record<string, string> = {
   Freund: 'Amigo',
   '{name} entfernen': 'Eliminar a {name}',
   'Keine offenen Anfragen': 'No hay solicitudes pendientes',
+  'Diese Anfrage war nicht mehr gültig. Stattdessen ging eine Anfrage von dir raus.':
+    'Esta solicitud ya no era válida. En su lugar se envió una solicitud tuya.',
+  'Diese Anfrage gibt es nicht mehr.': 'Esta solicitud ya no existe.',
+  'Annehmen hat nicht geklappt — versuch es nochmal.': 'No se pudo aceptar — inténtalo de nuevo.',
+  'Ablehnen hat nicht geklappt — versuch es nochmal.': 'No se pudo rechazar — inténtalo de nuevo.',
   'Hier siehst du eingehende und gesendete Freundschaftsanfragen.':
     'Aquí verás las solicitudes de amistad recibidas y enviadas.',
   Eingehend: 'Recibidas',

@@ -3,6 +3,7 @@ import { act, render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface FakeUser {
+  email: string;
   emailVerified: boolean;
   metadata?: { creationTime?: string };
   providerData: { providerId: string }[];
@@ -47,12 +48,35 @@ vi.mock('firebase/compat/auth', () => ({}));
 const requestVerificationMail = vi.hoisted(() =>
   vi.fn<(user: unknown) => Promise<void>>(async () => {})
 );
-vi.mock('../../services/account/authMails', () => ({ requestVerificationMail }));
+vi.mock('../../services/account/authMails', () => ({
+  requestVerificationMail,
+  isMailLimitError: (error: unknown) => (error as Error | null)?.name === 'MailLimitError',
+}));
 
+import { useEmailVerification } from '../../contexts/EmailVerificationContext';
 import { EmailVerificationBanner } from './EmailVerificationBanner';
+
+function Probe() {
+  const { pending, email, resendBlocked, resend } = useEmailVerification();
+  if (!pending) return <div>keine Erinnerung</div>;
+  return (
+    <button type="button" disabled={resendBlocked} onClick={resend}>
+      Erinnerung {email}
+    </button>
+  );
+}
+
+const renderBanner = () =>
+  render(
+    <EmailVerificationBanner>
+      <div>protected area</div>
+      <Probe />
+    </EmailVerificationBanner>
+  );
 
 function makeUser(emailVerified: boolean): FakeUser {
   return {
+    email: 'neu@example.org',
     emailVerified,
     providerData: [{ providerId: 'password' }],
     reload: vi.fn<() => Promise<void>>(async () => {}),
@@ -65,6 +89,7 @@ beforeEach(() => {
   authState.authStateResolved = true;
   navigate.mockReset();
   signOut.mockClear();
+  requestVerificationMail.mockClear();
 });
 
 afterEach(() => {
@@ -74,41 +99,30 @@ afterEach(() => {
 describe('EmailVerificationBanner', () => {
   it('renders children when the user is verified', async () => {
     authState.user = makeUser(true);
-    render(
-      <EmailVerificationBanner>
-        <div>protected area</div>
-      </EmailVerificationBanner>
-    );
+    renderBanner();
 
     expect(await screen.findByText('protected area')).toBeInTheDocument();
-    expect(screen.queryByText(/Email nicht verifiziert/)).toBeNull();
+    expect(screen.getByText('keine Erinnerung')).toBeInTheDocument();
   });
 
-  it('shows the banner for an unverified user but keeps the app usable', () => {
+  it('legt in der Schonfrist nichts über die App und meldet die Erinnerung an die Startseite', () => {
     authState.user = makeUser(false);
-    render(
-      <EmailVerificationBanner>
-        <div>protected area</div>
-      </EmailVerificationBanner>
-    );
+    const { container } = renderBanner();
 
-    expect(screen.getByText(/Email nicht verifiziert/)).toBeInTheDocument();
-    // Kein blockierendes Overlay mehr — die App (inkl. Onboarding) bleibt sichtbar.
+    expect(screen.getByText('Erinnerung neu@example.org')).toBeInTheDocument();
     expect(screen.queryByText('Email-Verifizierung erforderlich')).toBeNull();
     expect(screen.getByText('protected area')).toBeInTheDocument();
+    expect(container.querySelector('[style*="position: fixed"]')).toBeNull();
   });
 
   it('blocks with the hard gate once the 3-day grace period expired', () => {
     const user = makeUser(false);
     user.metadata = { creationTime: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString() };
     authState.user = user;
-    render(
-      <EmailVerificationBanner>
-        <div>protected area</div>
-      </EmailVerificationBanner>
-    );
+    renderBanner();
 
     expect(screen.getByText('Email-Verifizierung erforderlich')).toBeInTheDocument();
+    expect(screen.getByText('keine Erinnerung')).toBeInTheDocument();
   });
 
   it('sperrt Apple-Konten mit nachgerüstetem Passwort nicht aus', () => {
@@ -116,14 +130,10 @@ describe('EmailVerificationBanner', () => {
     user.metadata = { creationTime: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString() };
     user.providerData = [{ providerId: 'apple.com' }, { providerId: 'password' }];
     authState.user = user;
-    render(
-      <EmailVerificationBanner>
-        <div>protected area</div>
-      </EmailVerificationBanner>
-    );
+    renderBanner();
 
     expect(screen.queryByText('Email-Verifizierung erforderlich')).toBeNull();
-    expect(screen.queryByText(/Email nicht verifiziert/)).toBeNull();
+    expect(screen.getByText('keine Erinnerung')).toBeInTheDocument();
     expect(screen.getByText('protected area')).toBeInTheDocument();
   });
 
@@ -135,11 +145,7 @@ describe('EmailVerificationBanner', () => {
     });
     user.reload = rejected;
     authState.user = user;
-    render(
-      <EmailVerificationBanner>
-        <div>protected area</div>
-      </EmailVerificationBanner>
-    );
+    renderBanner();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000);
@@ -153,15 +159,55 @@ describe('EmailVerificationBanner', () => {
   it('resends the verification link on click', () => {
     const user = makeUser(false);
     authState.user = user;
-    render(
-      <EmailVerificationBanner>
-        <div>protected area</div>
-      </EmailVerificationBanner>
-    );
+    renderBanner();
 
-    fireEvent.click(screen.getByText('Erneut senden'));
+    fireEvent.click(screen.getByText(/^Erinnerung/));
 
     expect(requestVerificationMail).toHaveBeenCalledTimes(1);
     expect(requestVerificationMail).toHaveBeenCalledWith(user);
+  });
+
+  it('schickt bei mehrfachem Tippen nur einen Link und gibt den Knopf nach einer Minute wieder frei', async () => {
+    vi.useFakeTimers();
+    authState.user = makeUser(false);
+    renderBanner();
+    const button = screen.getByText(/^Erinnerung/);
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(requestVerificationMail).toHaveBeenCalledTimes(1);
+    expect(button).toBeDisabled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(button).not.toBeDisabled();
+    fireEvent.click(button);
+    expect(requestVerificationMail).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
+  it('sperrt den Knopf direkt nach der Registrierung, solange die erste Mail unterwegs ist', () => {
+    const user = makeUser(false);
+    user.metadata = { creationTime: new Date(Date.now() - 5_000).toISOString() };
+    authState.user = user;
+    renderBanner();
+
+    expect(screen.getByText(/^Erinnerung/)).toBeDisabled();
+    expect(requestVerificationMail).not.toHaveBeenCalled();
+  });
+
+  it('sperrt den Knopf im Sperr-Dialog nach dem Senden ebenfalls', () => {
+    const user = makeUser(false);
+    user.metadata = { creationTime: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString() };
+    authState.user = user;
+    renderBanner();
+
+    const button = screen.getByText('Link erneut senden');
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(requestVerificationMail).toHaveBeenCalledTimes(1);
+    expect(button).toBeDisabled();
   });
 });

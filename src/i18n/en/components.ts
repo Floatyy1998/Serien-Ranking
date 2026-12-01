@@ -208,11 +208,14 @@ const dict: Record<string, string> = {
   Seitennavigation: 'Page navigation',
 
   // EmailVerificationBanner
+  'Es sind schon mehrere Links unterwegs. Schau bitte auch im Spam-Ordner nach und versuche es in ein paar Minuten erneut.':
+    'Several links are already on their way. Please check your spam folder too and try again in a few minutes.',
+  'Bestätige deine E-Mail-Adresse': 'Confirm your email address',
+  'Der Link liegt in deinem Postfach. Ohne Bestätigung wird dein Zugang nach zwei Tagen gesperrt.':
+    'The link is in your inbox. Without confirmation, your access will be locked after two days.',
+  'Link gesendet': 'Link sent',
   'Verifizierungslink wurde erneut gesendet.': 'Verification link resent.',
-  'Email nicht verifiziert – bitte überprüfe dein Postfach':
-    'Email not verified – please check your inbox',
   'Verifizierungslink erneut senden': 'Resend verification link',
-  'Erneut senden': 'Resend',
   'Vom Account abmelden': 'Log out',
   'Email-Verifizierung erforderlich': 'Email verification required',
   'Um alle Funktionen nutzen zu können, musst du deine Email-Adresse verifizieren. Überprüfe dein Postfach und klicke auf den Verifizierungslink.':

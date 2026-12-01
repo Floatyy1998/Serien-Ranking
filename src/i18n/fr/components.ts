@@ -182,11 +182,14 @@ const dict: Record<string, string> = {
   'aktuelle Seite': 'page actuelle',
   Hauptnavigation: 'Navigation principale',
   Seitennavigation: 'Navigation de page',
+  'Es sind schon mehrere Links unterwegs. Schau bitte auch im Spam-Ordner nach und versuche es in ein paar Minuten erneut.':
+    'Plusieurs liens sont déjà en route. Vérifiez aussi le dossier spam et réessayez dans quelques minutes.',
+  'Bestätige deine E-Mail-Adresse': 'Confirmez votre adresse e-mail',
+  'Der Link liegt in deinem Postfach. Ohne Bestätigung wird dein Zugang nach zwei Tagen gesperrt.':
+    'Le lien se trouve dans votre boîte de réception. Sans confirmation, votre accès sera bloqué au bout de deux jours.',
+  'Link gesendet': 'Lien envoyé',
   'Verifizierungslink wurde erneut gesendet.': 'Lien de vérification renvoyé.',
-  'Email nicht verifiziert – bitte überprüfe dein Postfach':
-    'E-mail non vérifié – vérifie ta boîte de réception',
   'Verifizierungslink erneut senden': 'Renvoyer le lien de vérification',
-  'Erneut senden': 'Renvoyer',
   'Email-Verifizierung erforderlich': "Vérification de l'e-mail requise",
   'Um alle Funktionen nutzen zu können, musst du deine Email-Adresse verifizieren. Überprüfe dein Postfach und klicke auf den Verifizierungslink.':
     'Pour utiliser toutes les fonctionnalités, tu dois vérifier ton adresse e-mail. Consulte ta boîte de réception et clique sur le lien de vérification.',

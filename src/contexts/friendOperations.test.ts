@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // In-Memory-Firebase-Mock (siehe services/leaderboardService.test.ts).
 const fb = vi.hoisted(() => {
   const db: Record<string, unknown> = {};
-  const state = { pushCounter: 0, failOnce: new Set<string>() };
+  const state = { pushCounter: 0, failOnce: new Set<string>(), denyWrite: '' };
   const parts = (p: string) => (p === '' ? [] : p.split('/'));
   const getByPath = (path: string): unknown => {
     let n: unknown = db;
@@ -68,6 +68,11 @@ const fb = vi.hoisted(() => {
     set: async (v: unknown) => setByPath(path, v),
     remove: async () => removeByPath(path),
     update: async (map: Record<string, unknown>) => {
+      if (state.denyWrite && Object.keys(map).some((k) => k.includes(state.denyWrite))) {
+        throw Object.assign(new Error('PERMISSION_DENIED: Permission denied'), {
+          code: 'PERMISSION_DENIED',
+        });
+      }
       for (const [k, v] of Object.entries(map)) {
         const full = path === '' ? k : `${path}/${k}`;
         if (v === null) removeByPath(full);
@@ -99,6 +104,7 @@ const fb = vi.hoisted(() => {
       for (const k of Object.keys(db)) delete db[k];
       state.pushCounter = 0;
       state.failOnce.clear();
+      state.denyWrite = '';
     },
   };
 });
@@ -258,9 +264,72 @@ describe('acceptFriendRequestOp', () => {
   it('tut nichts, wenn die Anfrage nicht existiert', async () => {
     const setFriendRequests = vi.fn();
     const refetchFriends = vi.fn();
-    await acceptFriendRequestOp(me, 'missing', setFriendRequests, refetchFriends);
+    const outcome = await acceptFriendRequestOp(me, 'missing', setFriendRequests, refetchFriends);
+    expect(outcome).toBe('gone');
     expect(refetchFriends).not.toHaveBeenCalled();
     expect(fb.getByPath('users/me/friends')).toBeUndefined();
+  });
+
+  it('ersetzt eine Anfrage ohne Consent-Marker des Absenders durch eine eigene Anfrage an ihn', async () => {
+    fb.setByPath('friendRequests/req1', {
+      fromUserId: 'f1',
+      toUserId: 'me',
+      fromUsername: 'Friend',
+      status: 'pending',
+    });
+    fb.setByPath('userSearchIndex/f1', { username: 'Friend', usernameLower: 'friend' });
+    fb.setByPath('users/me', { username: 'MeName' });
+    fb.state.denyWrite = 'users/f1/friends/me';
+    const setFriendRequests = vi.fn();
+    const refetchFriends = vi.fn();
+
+    const outcome = await acceptFriendRequestOp(me, 'req1', setFriendRequests, refetchFriends);
+
+    expect(outcome).toBe('reversed');
+    const reqs = fb.getByPath('friendRequests') as Record<string, Record<string, unknown>>;
+    expect(reqs.req1.status).toBe('declined');
+    const eigene = Object.values(reqs).filter((r) => r.fromUserId === 'me');
+    expect(eigene).toHaveLength(1);
+    expect(eigene[0]).toMatchObject({ toUserId: 'f1', status: 'pending' });
+    expect(fb.getByPath('users/me/sentRequestTo/f1')).toBeDefined();
+    expect(fb.getByPath('users/me/friends')).toBeUndefined();
+    expect(setFriendRequests).toHaveBeenCalled();
+    expect(refetchFriends).not.toHaveBeenCalled();
+  });
+
+  it('räumt eine nicht annehmbare Anfrage nur weg, wenn es den Absender nicht mehr gibt', async () => {
+    fb.setByPath('friendRequests/req1', { fromUserId: 'f1', toUserId: 'me', status: 'pending' });
+    fb.state.denyWrite = 'users/f1/friends/me';
+    const setFriendRequests = vi.fn();
+
+    const outcome = await acceptFriendRequestOp(me, 'req1', setFriendRequests, vi.fn());
+
+    expect(outcome).toBe('gone');
+    const reqs = fb.getByPath('friendRequests') as Record<string, Record<string, unknown>>;
+    expect(Object.keys(reqs)).toEqual(['req1']);
+    expect(reqs.req1.status).toBe('declined');
+    expect(setFriendRequests).toHaveBeenCalled();
+  });
+
+  it('reicht andere Fehler als die fehlende Berechtigung weiter', async () => {
+    fb.setByPath('friendRequests/req1', { fromUserId: 'f1', toUserId: 'me', status: 'pending' });
+    const original = fb.firebaseDefault.database;
+    const spy = vi.spyOn(fb.firebaseDefault, 'database').mockImplementation((() => {
+      const real = original();
+      return {
+        ref: (path?: string) => {
+          const ref = real.ref(path);
+          if (path === '/') ref.update = async () => Promise.reject(new Error('disconnected'));
+          return ref;
+        },
+      };
+    }) as unknown as typeof original);
+
+    await expect(acceptFriendRequestOp(me, 'req1', vi.fn(), vi.fn())).rejects.toThrow(
+      'disconnected'
+    );
+    expect((fb.getByPath('friendRequests/req1') as Record<string, unknown>).status).toBe('pending');
+    spy.mockRestore();
   });
 });
 
@@ -277,6 +346,15 @@ describe('declineFriendRequestOp', () => {
     );
     // Consent-Marker des Absenders aufgeräumt
     expect(fb.getByPath('users/f1/sentRequestTo/me')).toBeUndefined();
+    expect(setFriendRequests).toHaveBeenCalled();
+  });
+
+  it('legt für eine verschwundene Anfrage keinen Rest-Knoten an', async () => {
+    const setFriendRequests = vi.fn();
+
+    await declineFriendRequestOp('me', 'missing', setFriendRequests);
+
+    expect(fb.getByPath('friendRequests')).toBeUndefined();
     expect(setFriendRequests).toHaveBeenCalled();
   });
 });
