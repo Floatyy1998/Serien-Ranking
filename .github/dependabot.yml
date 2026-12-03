@@ -1,6 +1,8 @@
 # Nur Sicherheits-PRs: open-pull-requests-limit 0 schaltet die normalen
 # Versions-Updates ab, die Gruppen bündeln alle Fixes je Ordner in einen PR.
 # Merge auf master = Deploy.
+# Nur Laufzeit-Abhängigkeiten: Build- und Dev-Werkzeuge landen in keiner
+# ausgelieferten App; die deckt die tägliche Prüfung (security-audit.yml) ab.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,6 +10,8 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
+    allow:
+      - dependency-type: production
     groups:
       sicherheit-app:
         applies-to: security-updates
