@@ -72,8 +72,13 @@ describe('exportNodeAsImage', () => {
     vi.stubGlobal('navigator', { userAgent: IPHONE_UA });
     const order: string[] = [];
     const blob = makeBlob();
+    const canvases = [
+      { width: 1080, height: 1920 },
+      { width: 1080, height: 1920 },
+    ];
     h2i.toCanvas.mockImplementation(async () => {
       order.push('canvas');
+      return canvases[order.length - 1];
     });
     h2i.toBlob.mockImplementation(async () => {
       order.push('blob');
@@ -82,6 +87,12 @@ describe('exportNodeAsImage', () => {
     const result = await exportNodeAsImage(fakeNode, 'card.png');
     expect(result).toBe(blob);
     expect(order).toEqual(['canvas', 'canvas', 'blob']);
+    expect(h2i.toCanvas.mock.calls.map((call) => call[1].pixelRatio)).toEqual([1, 1]);
+    expect(h2i.toBlob.mock.calls[0][1].pixelRatio).toBe(2);
+    expect(canvases).toEqual([
+      { width: 0, height: 0 },
+      { width: 0, height: 0 },
+    ]);
   });
 
   it('WebKit: scheitert ein Durchlauf vorab, läuft alles ohne Fonts erneut', async () => {

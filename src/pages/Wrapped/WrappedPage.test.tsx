@@ -28,6 +28,7 @@ const baseReturn = () => ({
   loading: false,
   error: '',
   currentSlide: 0,
+  mountedSlides: new Set([-1, 0, 1]),
   enabledSlides: [{ type: 'intro' }],
   containerRef: { current: null },
   handleTouchStart: vi.fn(),
@@ -68,6 +69,20 @@ describe('WrappedPage', () => {
     useWrappedDataMock.mockReturnValue({ ...baseReturn(), error: 'Boom' });
     render(<WrappedPage />);
     expect(screen.getByText('ERROR:Boom')).toBeInTheDocument();
+  });
+
+  it('hält nur die Folien rund um die aktuelle im DOM', () => {
+    useWrappedDataMock.mockReturnValue({
+      ...baseReturn(),
+      currentSlide: 2,
+      mountedSlides: new Set([1, 2, 3]),
+      enabledSlides: ['intro', 'total_time', 'first_last', 'top_series', 'top_movies'].map(
+        (type) => ({ type })
+      ),
+    });
+    const { container } = render(<WrappedPage />);
+    expect(container.querySelectorAll('.wrapped-slide')).toHaveLength(5);
+    expect(screen.getAllByTestId('slide-renderer')).toHaveLength(3);
   });
 
   it('renders slides and progress bar in the happy path', () => {

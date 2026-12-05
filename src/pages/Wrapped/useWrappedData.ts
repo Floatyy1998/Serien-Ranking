@@ -18,6 +18,8 @@ import type { WrappedMangaEvent } from '../../services/wrapped/manga';
 import { t } from '../../services/i18n';
 import { countsForWrapped, wrappedCutoff } from '../../lib/wrapped/wrappedPeriod';
 
+const SLIDE_TRANSITION_MS = 800;
+
 async function fetchPosterForSeries(seriesId: number): Promise<string | undefined> {
   if (!getTmdbApiKey()) return undefined;
   try {
@@ -92,6 +94,16 @@ async function enrichStatsWithPosters(stats: WrappedStats): Promise<WrappedStats
   };
 }
 
+/** Folien, die mitten im Wechsel gerade noch zu sehen sind. */
+function slidesOnScreen(container: HTMLElement | null): number[] {
+  const track = container?.firstElementChild;
+  if (!container || !track) return [];
+  const frame = container.getBoundingClientRect();
+  if (frame.height <= 0) return [];
+  const offset = (frame.top - track.getBoundingClientRect().top) / frame.height;
+  return [Math.floor(offset), Math.ceil(offset)];
+}
+
 export interface UseWrappedDataResult {
   // Config
   year: number;
@@ -106,6 +118,7 @@ export interface UseWrappedDataResult {
 
   // Slide navigation
   currentSlide: number;
+  mountedSlides: ReadonlySet<number>;
   enabledSlides: WrappedSlideConfig[];
   nextSlide: () => void;
   prevSlide: () => void;
@@ -129,6 +142,8 @@ export const useWrappedData = (): UseWrappedDataResult => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [lingeringSlides, setLingeringSlides] = useState<number[]>([]);
+  const lingerTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef(0);
@@ -239,9 +254,20 @@ export const useWrappedData = (): UseWrappedDataResult => {
     (index: number) => {
       const maxIndex = enabledSlides.length - 1;
       const newIndex = Math.max(0, Math.min(index, maxIndex));
+      setLingeringSlides(slidesOnScreen(containerRef.current));
+      clearTimeout(lingerTimer.current);
+      lingerTimer.current = setTimeout(() => setLingeringSlides([]), SLIDE_TRANSITION_MS + 100);
       setCurrentSlide(newIndex);
     },
     [enabledSlides]
+  );
+
+  useEffect(() => () => clearTimeout(lingerTimer.current), []);
+
+  // iOS beendet die Seite, wenn alle Folien samt Kulisse gleichzeitig im DOM liegen.
+  const mountedSlides = useMemo(
+    () => new Set([currentSlide - 1, currentSlide, currentSlide + 1, ...lingeringSlides]),
+    [currentSlide, lingeringSlides]
   );
 
   const nextSlide = useCallback(() => {
@@ -316,6 +342,7 @@ export const useWrappedData = (): UseWrappedDataResult => {
     loading,
     error,
     currentSlide,
+    mountedSlides,
     enabledSlides,
     nextSlide,
     prevSlide,

@@ -33,11 +33,11 @@
   filter: blur(36px) saturate(1.35);
   opacity: 0.62;
   transform: scale(1.06);
-  will-change: transform;
 }
 
 .w-stage.is-active .w-art {
   animation: w-kenburns 26s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 @keyframes w-kenburns {
@@ -112,6 +112,9 @@
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
+}
+
+.w-stage.is-active .w-glow {
   will-change: transform;
 }
 

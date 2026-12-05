@@ -26,6 +26,7 @@ export const WrappedPage: React.FC = () => {
     loading,
     error,
     currentSlide,
+    mountedSlides,
     enabledSlides,
     containerRef,
     handleTouchStart,
@@ -60,7 +61,7 @@ export const WrappedPage: React.FC = () => {
       >
         {enabledSlides.map((slide, index) => (
           <div key={slide.type} className="wrapped-slide">
-            {stats && (
+            {stats && mountedSlides.has(index) && (
               <WrappedSlideRenderer
                 slideType={slide.type}
                 stats={stats}

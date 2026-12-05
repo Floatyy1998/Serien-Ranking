@@ -15,6 +15,13 @@ import { t } from '../i18n';
 
 const WEBKIT_WARMUP_PASSES = 2;
 
+/** iOS gibt Canvas-Speicher erst mit der nächsten Speicherbereinigung frei, außer die Fläche schrumpft auf null. */
+function releaseCanvas(canvas: HTMLCanvasElement | undefined): void {
+  if (!canvas) return;
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
 /** Hintergrundfarbe aus dem aktiven Theme (CSS-Var), Fallback Schwarz. */
 function themeBackgroundColor(): string {
   if (typeof document === 'undefined') return '#000000';
@@ -46,7 +53,7 @@ export async function exportNodeAsImage(node: HTMLElement, filename: string): Pr
     // WebKit malt das SVG, bevor die eingebetteten Bilder dekodiert sind: erst ein späterer Durchlauf zeigt sie.
     if (isWebKitEngineHere()) {
       for (let pass = 0; pass < WEBKIT_WARMUP_PASSES; pass++) {
-        await toCanvas(node, renderOptions);
+        releaseCanvas(await toCanvas(node, { ...renderOptions, pixelRatio: 1 }));
       }
     }
     return toBlob(node, renderOptions);
