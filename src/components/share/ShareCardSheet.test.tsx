@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ShareCardSheet } from './ShareCardSheet';
-import { exportNodeAsImage } from '../../services/share/shareCard';
+import { exportNodeAsImage, shareOrDownload } from '../../services/share/shareCard';
 
 // jsdom lacks matchMedia; BottomSheet -> useReducedMotion needs it.
 beforeAll(() => {
@@ -35,6 +35,7 @@ vi.mock('../../services/share/shareCard', () => ({
   exportNodeAsImage: vi.fn<() => Promise<Blob>>(() => Promise.resolve(new Blob(['x']))),
   shareOrDownload: vi.fn<() => Promise<void>>(() => Promise.resolve()),
   canCopyImage: () => false,
+  canDownloadImage: () => true,
   copyImage: vi.fn<() => Promise<boolean>>(() => Promise.resolve(false)),
   downloadImage: vi.fn<() => void>(),
 }));
@@ -61,7 +62,7 @@ describe('ShareCardSheet', () => {
     expect(screen.queryByText('Stats teilen')).not.toBeInTheDocument();
   });
 
-  it('renders the sheet title, card and share button when open', () => {
+  it('renders the sheet title, card and share button when open', async () => {
     render(
       <ShareCardSheet
         isOpen
@@ -74,10 +75,35 @@ describe('ShareCardSheet', () => {
     );
     expect(screen.getByText('Stats teilen')).toBeInTheDocument();
     expect(screen.getByText('Karte mit Bild')).toBeInTheDocument();
-    expect(screen.getByText('Teilen')).toBeInTheDocument();
+    expect(await screen.findByText('Teilen')).toBeInTheDocument();
   });
 
-  it('exports the card image when the share button is clicked', async () => {
+  it('erstellt das Bild beim Öffnen und reicht es beim Tipp ohne Wartezeit weiter', async () => {
+    const blob = new Blob(['bild']);
+    vi.mocked(exportNodeAsImage).mockResolvedValueOnce(blob);
+    render(
+      <ShareCardSheet
+        isOpen
+        onClose={vi.fn()}
+        sheetTitle="Stats teilen"
+        filename="stats.png"
+        shareText="text"
+        renderCard={renderCard}
+      />
+    );
+    const button = screen.getByLabelText('Karte als Bild teilen');
+    expect(button).toBeDisabled();
+    expect(screen.getByText('Bild wird erstellt…')).toBeInTheDocument();
+
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(vi.mocked(exportNodeAsImage)).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(button);
+    expect(vi.mocked(shareOrDownload)).toHaveBeenCalledWith(blob, 'stats.png', 'text');
+    expect(vi.mocked(exportNodeAsImage)).toHaveBeenCalledTimes(1);
+  });
+
+  it('ein Tipp vor dem fertigen Bild löst nichts aus', () => {
     render(
       <ShareCardSheet
         isOpen
@@ -89,6 +115,6 @@ describe('ShareCardSheet', () => {
       />
     );
     fireEvent.click(screen.getByLabelText('Karte als Bild teilen'));
-    await waitFor(() => expect(vi.mocked(exportNodeAsImage)).toHaveBeenCalled());
+    expect(vi.mocked(shareOrDownload)).not.toHaveBeenCalled();
   });
 });

@@ -35,6 +35,7 @@ vi.mock('../../services/share/shareCard', () => ({
   exportNodeAsImage: vi.fn<() => Promise<Blob>>(() => Promise.resolve(new Blob(['x']))),
   shareOrDownload: vi.fn<() => Promise<void>>(() => Promise.resolve()),
   canCopyImage: () => false,
+  canDownloadImage: () => true,
   copyImage: vi.fn<() => Promise<boolean>>(() => Promise.resolve(false)),
   downloadImage: vi.fn<() => void>(),
 }));

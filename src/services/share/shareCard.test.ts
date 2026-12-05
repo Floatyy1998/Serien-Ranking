@@ -200,6 +200,20 @@ describe('shareOrDownload', () => {
     vi.useRealTimers();
   });
 
+  it('in der App ohne Teilen-Fenster: Fehler statt eines Downloads, der nie ankommt', async () => {
+    vi.stubGlobal('window', { Capacitor: { isNativePlatform: () => true } });
+    const share = vi.fn(async () => {
+      throw Object.assign(new Error('not allowed'), { name: 'NotAllowedError' });
+    });
+    vi.stubGlobal('navigator', { canShare: () => true, share });
+    const env = stubDownloadEnv();
+
+    await expect(shareOrDownload(makeBlob(), 'card.png', 'txt')).rejects.toThrow();
+
+    expect(env.link.click).not.toHaveBeenCalled();
+    expect(toastMod.showToast).not.toHaveBeenCalled();
+  });
+
   it('ohne canShare-Support: direkter Download', async () => {
     vi.stubGlobal('navigator', {});
     const env = stubDownloadEnv();

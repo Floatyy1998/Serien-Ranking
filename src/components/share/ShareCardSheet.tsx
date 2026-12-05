@@ -4,6 +4,8 @@
  * Zeigt die 1080×1920-ShareCard per transform: scale() verkleinert an und
  * exportiert beim Teilen den unskalierten Karten-Knoten als PNG.
  *
+ * Das Bild entsteht schon beim Öffnen, die Knöpfe geben es nur noch weiter.
+ *
  * CORS-Fallback: schlägt der Export fehl (z. B. TMDB-Poster/Avatare nicht
  * einbettbar), wird die Karte einmal OHNE externe Bilder neu gerendert und
  * der Export wiederholt; erst danach gibt es einen Fehler-Toast.
@@ -18,6 +20,7 @@ import { hapticError, hapticTap } from '../../lib/interaction/haptics';
 import { tapScale } from '../../lib/motion';
 import {
   canCopyImage,
+  canDownloadImage,
   copyImage,
   downloadImage,
   exportNodeAsImage,
@@ -31,6 +34,8 @@ import './ShareCardSheet.css';
 
 /** Vorschau-Maßstab: 1080×1920 → 216×384, passt auch auf kleine Phones. */
 const PREVIEW_SCALE = 0.2;
+
+const PREPARE_DELAY_MS = 350;
 
 interface ShareCardSheetProps {
   isOpen: boolean;
@@ -55,58 +60,82 @@ export const ShareCardSheet: React.FC<ShareCardSheetProps> = ({
 }) => {
   const { currentTheme } = useTheme();
   const cardRef = useRef<HTMLDivElement>(null);
-  const [sharing, setSharing] = useState(false);
+  const [image, setImage] = useState<Blob | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
   const [showImages, setShowImages] = useState(true);
+  const preparing = !image && !failed;
 
-  // Beim Öffnen wieder mit Bildern starten (Fallback-Zustand zurücksetzen).
+  // iOS lässt Teilen und Kopieren nur direkt im Tipp zu: das Bild muss vorher fertig sein.
   useEffect(() => {
-    if (isOpen) setShowImages(true);
-  }, [isOpen]);
-
-  const exportBlob = async (): Promise<Blob> => {
-    if (!cardRef.current) throw new Error('Karte nicht gerendert');
-    return exportNodeAsImage(cardRef.current, filename);
-  };
-
-  /** Erstellt das Bild und übergibt es an `action` (teilen, kopieren, speichern). */
-  const run = async (action: (blob: Blob) => Promise<void> | void) => {
-    if (sharing) return;
-    hapticTap();
-    setSharing(true);
-    try {
-      let blob: Blob;
+    if (!isOpen) return;
+    let cancelled = false;
+    setImage(null);
+    setFailed(false);
+    setShowImages(true);
+    const exportCard = async (): Promise<Blob> => {
+      if (!cardRef.current) throw new Error('Karte nicht gerendert');
+      return exportNodeAsImage(cardRef.current, filename);
+    };
+    const timer = setTimeout(async () => {
       try {
-        blob = await exportBlob();
-      } catch (err) {
-        if (!showImages) throw err;
-        // Externe Bilder (Poster/Avatare) könnten der Grund sein:
-        // Karte ohne Bilder neu rendern und einmal erneut versuchen.
-        setShowImages(false);
-        await new Promise((resolve) => setTimeout(resolve, 120));
-        blob = await exportBlob();
+        let blob: Blob;
+        try {
+          blob = await exportCard();
+        } catch {
+          if (cancelled) return;
+          // Externe Bilder (Poster/Avatare) könnten der Grund sein:
+          // Karte ohne Bilder neu rendern und einmal erneut versuchen.
+          setShowImages(false);
+          await new Promise((resolve) => setTimeout(resolve, 120));
+          blob = await exportCard();
+        }
+        if (!cancelled) setImage(blob);
+      } catch {
+        if (cancelled) return;
+        setFailed(true);
+        hapticError();
+        showToast(t('Bild konnte nicht erstellt werden'), 2500, 'error');
       }
-      await action(blob);
-    } catch {
-      hapticError();
-      showToast(t('Bild konnte nicht erstellt werden'), 2500, 'error');
-    } finally {
-      setSharing(false);
+    }, PREPARE_DELAY_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isOpen, attempt, filename]);
+
+  const act = (action: (blob: Blob) => Promise<void> | void, errorText: string) => {
+    if (busy) return;
+    if (!image) {
+      if (failed) setAttempt((n) => n + 1);
+      return;
     }
+    hapticTap();
+    setBusy(true);
+    (async () => {
+      try {
+        await action(image);
+      } catch {
+        hapticError();
+        showToast(errorText, 2500, 'error');
+      } finally {
+        setBusy(false);
+      }
+    })();
   };
 
-  const handleShare = () => run((blob) => shareOrDownload(blob, filename, shareText));
+  const handleShare = () =>
+    act((blob) => shareOrDownload(blob, filename, shareText), t('Teilen nicht möglich'));
 
   const handleCopy = () =>
-    run(async (blob) => {
-      const copied = await copyImage(blob);
-      showToast(
-        copied ? t('Bild kopiert') : t('Kopieren fehlgeschlagen'),
-        2500,
-        copied ? 'success' : 'error'
-      );
-    });
+    act(async (blob) => {
+      if (!(await copyImage(blob))) throw new Error('Kopieren fehlgeschlagen');
+      showToast(t('Bild kopiert'), 2500, 'success');
+    }, t('Kopieren fehlgeschlagen'));
 
-  const handleSave = () => run((blob) => downloadImage(blob, filename));
+  const handleSave = () =>
+    act((blob) => downloadImage(blob, filename), t('Bild konnte nicht erstellt werden'));
 
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} ariaLabel={sheetTitle} maxWidth="480px">
@@ -166,9 +195,9 @@ export const ShareCardSheet: React.FC<ShareCardSheetProps> = ({
           type="button"
           whileTap={tapScale}
           onClick={handleShare}
-          disabled={sharing}
+          disabled={preparing || busy}
           aria-label={t('Karte als Bild teilen')}
-          aria-busy={sharing}
+          aria-busy={preparing}
           style={{
             width: '100%',
             minHeight: 52,
@@ -178,7 +207,7 @@ export const ShareCardSheet: React.FC<ShareCardSheetProps> = ({
             gap: 'var(--space-2)',
             border: 'none',
             borderRadius: 'var(--radius-md)',
-            background: sharing
+            background: preparing
               ? `linear-gradient(135deg, ${currentTheme.primary}99, ${currentTheme.accent}99)`
               : `linear-gradient(135deg, ${currentTheme.primary}, ${currentTheme.accent})`,
             color: currentTheme.background.default,
@@ -186,11 +215,11 @@ export const ShareCardSheet: React.FC<ShareCardSheetProps> = ({
             fontWeight: 700,
             fontFamily: 'var(--font-display)',
             letterSpacing: '-0.01em',
-            cursor: sharing ? 'wait' : 'pointer',
+            cursor: preparing ? 'wait' : 'pointer',
             boxShadow: `0 8px 24px ${currentTheme.primary}35`,
           }}
         >
-          {sharing ? (
+          {preparing ? (
             <>
               <LoadingSpinner
                 inline
@@ -214,21 +243,23 @@ export const ShareCardSheet: React.FC<ShareCardSheetProps> = ({
               type="button"
               className="share-card-secondary"
               onClick={handleCopy}
-              disabled={sharing}
+              disabled={preparing || busy}
             >
               <ContentCopyRounded style={{ fontSize: 18 }} />
               <span>{t('Bild kopieren')}</span>
             </button>
           )}
-          <button
-            type="button"
-            className="share-card-secondary"
-            onClick={handleSave}
-            disabled={sharing}
-          >
-            <DownloadRounded style={{ fontSize: 18 }} />
-            <span>{t('Bild speichern')}</span>
-          </button>
+          {canDownloadImage() && (
+            <button
+              type="button"
+              className="share-card-secondary"
+              onClick={handleSave}
+              disabled={preparing || busy}
+            >
+              <DownloadRounded style={{ fontSize: 18 }} />
+              <span>{t('Bild speichern')}</span>
+            </button>
+          )}
         </div>
       </div>
     </BottomSheet>

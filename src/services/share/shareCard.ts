@@ -11,6 +11,7 @@
 import { toBlob, toCanvas } from 'html-to-image';
 import { showToast } from '../../lib/interaction/toast';
 import { isWebKitEngineHere } from '../../lib/platform/webkitEngine';
+import { isNativeApp } from '../app/nativeShell';
 import { t } from '../i18n';
 
 const WEBKIT_WARMUP_PASSES = 2;
@@ -77,6 +78,7 @@ export async function exportNodeAsImage(node: HTMLElement, filename: string): Pr
 /**
  * Teilt das Bild mit Begleittext über den nativen Share-Dialog (wenn Dateien
  * unterstützt werden), sonst Download. Abbruch durch den User ist kein Fehler.
+ * Wirft, wenn weder Teilen noch Download möglich ist.
  *
  * Nur `text`, kein `title` und keine `url`: so haben Messenger die beste
  * Chance, den Text als Bildunterschrift an dasselbe Bild zu hängen. Ob daraus
@@ -104,8 +106,12 @@ export async function shareOrDownload(
     }
   }
 
+  if (!canDownloadImage()) throw new Error('Teilen nicht verfügbar');
   downloadImage(blob, filename);
 }
+
+/** Die WebViews der Apps nehmen keinen Datei-Download an: dort gibt es nur das Teilen-Fenster. */
+export const canDownloadImage = (): boolean => !isNativeApp();
 
 /** Speichert das Bild als Datei (Download). */
 export function downloadImage(blob: Blob, filename: string): void {
