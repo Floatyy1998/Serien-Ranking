@@ -8,9 +8,12 @@
  * rendern (siehe ShareCardSheet).
  */
 
-import { toBlob } from 'html-to-image';
+import { toBlob, toCanvas } from 'html-to-image';
 import { showToast } from '../../lib/interaction/toast';
+import { isWebKitEngineHere } from '../../lib/platform/webkitEngine';
 import { t } from '../i18n';
+
+const WEBKIT_WARMUP_PASSES = 2;
 
 /** Hintergrundfarbe aus dem aktiven Theme (CSS-Var), Fallback Schwarz. */
 function themeBackgroundColor(): string {
@@ -39,13 +42,23 @@ export async function exportNodeAsImage(node: HTMLElement, filename: string): Pr
     cacheBust: true,
   };
 
+  const render = async (renderOptions: typeof options & { skipFonts?: boolean }) => {
+    // WebKit malt das SVG, bevor die eingebetteten Bilder dekodiert sind: erst ein späterer Durchlauf zeigt sie.
+    if (isWebKitEngineHere()) {
+      for (let pass = 0; pass < WEBKIT_WARMUP_PASSES; pass++) {
+        await toCanvas(node, renderOptions);
+      }
+    }
+    return toBlob(node, renderOptions);
+  };
+
   let blob: Blob | null;
   try {
-    blob = await toBlob(node, options);
+    blob = await render(options);
   } catch {
     // Font-Einbettung (fontshare-CSS) kann cross-origin scheitern —
     // ohne eingebettete Fonts erneut versuchen (Fallback-Font im Bild).
-    blob = await toBlob(node, { ...options, skipFonts: true });
+    blob = await render({ ...options, skipFonts: true });
   }
 
   if (!blob) {

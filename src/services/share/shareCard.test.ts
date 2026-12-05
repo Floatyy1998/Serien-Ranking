@@ -1,18 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h2i = vi.hoisted(() => ({ toBlob: vi.fn() }));
+const h2i = vi.hoisted(() => ({ toBlob: vi.fn(), toCanvas: vi.fn() }));
 const toastMod = vi.hoisted(() => ({ showToast: vi.fn() }));
 
-vi.mock('html-to-image', () => ({ toBlob: h2i.toBlob }));
+vi.mock('html-to-image', () => ({ toBlob: h2i.toBlob, toCanvas: h2i.toCanvas }));
 vi.mock('../../lib/interaction/toast', () => ({ showToast: toastMod.showToast }));
 
 import { exportNodeAsImage, shareOrDownload } from './shareCard';
 
 const fakeNode = {} as unknown as HTMLElement;
 const makeBlob = () => new Blob(['x'], { type: 'image/png' });
+const IPHONE_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+const CHROME_UA =
+  'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
 beforeEach(() => {
   h2i.toBlob.mockReset();
+  h2i.toCanvas.mockReset();
   toastMod.showToast.mockReset();
 });
 
@@ -61,6 +66,41 @@ describe('exportNodeAsImage', () => {
     expect(result).toBe(blob);
     expect(h2i.toBlob).toHaveBeenCalledTimes(2);
     expect(h2i.toBlob.mock.calls[1][1].skipFonts).toBe(true);
+  });
+
+  it('WebKit: zwei Durchläufe vorab, damit die eingebetteten Bilder im Export landen', async () => {
+    vi.stubGlobal('navigator', { userAgent: IPHONE_UA });
+    const order: string[] = [];
+    const blob = makeBlob();
+    h2i.toCanvas.mockImplementation(async () => {
+      order.push('canvas');
+    });
+    h2i.toBlob.mockImplementation(async () => {
+      order.push('blob');
+      return blob;
+    });
+    const result = await exportNodeAsImage(fakeNode, 'card.png');
+    expect(result).toBe(blob);
+    expect(order).toEqual(['canvas', 'canvas', 'blob']);
+  });
+
+  it('WebKit: scheitert ein Durchlauf vorab, läuft alles ohne Fonts erneut', async () => {
+    vi.stubGlobal('navigator', { userAgent: IPHONE_UA });
+    const blob = makeBlob();
+    h2i.toCanvas.mockRejectedValueOnce(new Error('cors font')).mockResolvedValue(undefined);
+    h2i.toBlob.mockResolvedValueOnce(blob);
+    const result = await exportNodeAsImage(fakeNode, 'card.png');
+    expect(result).toBe(blob);
+    expect(h2i.toCanvas).toHaveBeenCalledTimes(3);
+    expect(h2i.toBlob).toHaveBeenCalledTimes(1);
+    expect(h2i.toBlob.mock.calls[0][1].skipFonts).toBe(true);
+  });
+
+  it('andere Browser: kein Durchlauf vorab', async () => {
+    vi.stubGlobal('navigator', { userAgent: CHROME_UA });
+    h2i.toBlob.mockResolvedValueOnce(makeBlob());
+    await exportNodeAsImage(fakeNode, 'card.png');
+    expect(h2i.toCanvas).not.toHaveBeenCalled();
   });
 
   it('null-Blob → Fehler mit Dateiname', async () => {
