@@ -8,19 +8,18 @@
  * rendern (siehe ShareCardSheet).
  */
 
-import { toBlob, toCanvas } from 'html-to-image';
+import { toBlob } from 'html-to-image';
 import { showToast } from '../../lib/interaction/toast';
-import { isWebKitEngineHere } from '../../lib/platform/webkitEngine';
 import { isNativeApp } from '../app/nativeShell';
 import { t } from '../i18n';
 
-const WEBKIT_WARMUP_PASSES = 2;
-
-/** iOS gibt Canvas-Speicher erst mit der nächsten Speicherbereinigung frei, außer die Fläche schrumpft auf null. */
-function releaseCanvas(canvas: HTMLCanvasElement | undefined): void {
-  if (!canvas) return;
-  canvas.width = 0;
-  canvas.height = 0;
+/** Ohne corner-shape: WebKit fasst es mit dem Radius zu einer Kurzform zusammen, die im SVG verloren geht. */
+function copiedStyleProperties(): string[] | undefined {
+  if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return undefined;
+  const names = Array.from(getComputedStyle(document.documentElement)).filter(
+    (name) => !name.startsWith('corner-') && !name.startsWith('--')
+  );
+  return names.length > 0 ? names : undefined;
 }
 
 /** Hintergrundfarbe aus dem aktiven Theme (CSS-Var), Fallback Schwarz. */
@@ -48,25 +47,21 @@ export async function exportNodeAsImage(node: HTMLElement, filename: string): Pr
     // Cache-Busting: verhindert, dass eine bereits ohne CORS gecachte
     // Poster-Response den fetch() beim Einbetten scheitern lässt.
     cacheBust: true,
+    includeStyleProperties: copiedStyleProperties(),
   };
 
-  const render = async (renderOptions: typeof options & { skipFonts?: boolean }) => {
-    // WebKit malt das SVG, bevor die eingebetteten Bilder dekodiert sind: erst ein späterer Durchlauf zeigt sie.
-    if (isWebKitEngineHere()) {
-      for (let pass = 0; pass < WEBKIT_WARMUP_PASSES; pass++) {
-        releaseCanvas(await toCanvas(node, { ...renderOptions, pixelRatio: 1 }));
-      }
-    }
-    return toBlob(node, renderOptions);
-  };
+  // WebKit dekodiert große Bilder im SVG sonst nebenläufig und malt an ihrer Stelle nichts.
+  node.querySelectorAll('img').forEach((img) => {
+    img.decoding = 'sync';
+  });
 
   let blob: Blob | null;
   try {
-    blob = await render(options);
+    blob = await toBlob(node, options);
   } catch {
     // Font-Einbettung (fontshare-CSS) kann cross-origin scheitern —
     // ohne eingebettete Fonts erneut versuchen (Fallback-Font im Bild).
-    blob = await render({ ...options, skipFonts: true });
+    blob = await toBlob(node, { ...options, skipFonts: true });
   }
 
   if (!blob) {
