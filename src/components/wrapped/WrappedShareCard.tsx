@@ -72,15 +72,16 @@ const PosterSlot: React.FC<{
   const { currentTheme } = useTheme();
   return (
     <div style={{ minWidth: 0 }}>
-      <div style={{ position: 'relative' }}>
+      <div style={{ position: 'relative', aspectRatio: '2 / 3' }}>
         {showImages && src ? (
           <img
             src={src}
             alt=""
-            crossOrigin="anonymous"
             style={{
+              position: 'absolute',
+              inset: 0,
               width: '100%',
-              aspectRatio: '2 / 3',
+              height: '100%',
               objectFit: 'cover',
               borderRadius: 'var(--radius-lg)',
               display: 'block',
@@ -90,8 +91,8 @@ const PosterSlot: React.FC<{
           <div
             aria-hidden
             style={{
-              width: '100%',
-              aspectRatio: '2 / 3',
+              position: 'absolute',
+              inset: 0,
               borderRadius: 'var(--radius-lg)',
               background: `linear-gradient(135deg, ${currentTheme.primary}, ${currentTheme.accent})`,
             }}

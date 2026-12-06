@@ -49,12 +49,7 @@ const CardAvatar: React.FC<AvatarProps> = ({ name, photo, gradient, color, showI
     }}
   >
     {showImages && photo ? (
-      <img
-        src={photo}
-        alt=""
-        crossOrigin="anonymous"
-        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-      />
+      <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
     ) : (
       name.charAt(0).toUpperCase()
     )}
@@ -280,7 +275,6 @@ const TasteMatchShareCard: React.FC<TasteMatchShareCardProps> = ({
                   <img
                     src={`https://image.tmdb.org/t/p/w92${s.poster}`}
                     alt=""
-                    crossOrigin="anonymous"
                     style={{
                       width: 64,
                       height: 96,

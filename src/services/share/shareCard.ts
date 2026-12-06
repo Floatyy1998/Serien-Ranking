@@ -6,6 +6,9 @@
  * das fehl (CORS), rendert die Stelle leer statt den Canvas zu tainten.
  * Aufrufer sollten bei einem Fehler die Karte einmal ohne Poster erneut
  * rendern (siehe ShareCardSheet).
+ *
+ * Bilder der Karte ohne crossOrigin: der Export lädt sie selbst, und ein schon
+ * ohne CORS gecachtes Cover ließe die Anzeige in der Karte sonst scheitern.
  */
 
 import { toBlob } from 'html-to-image';
