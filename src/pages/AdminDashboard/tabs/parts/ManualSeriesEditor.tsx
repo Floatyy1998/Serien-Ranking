@@ -10,6 +10,7 @@ import {
   Undo,
   UploadFile,
 } from '@mui/icons-material';
+import { ProviderPicker } from '../../../../components/provider/ProviderPicker';
 import { genreMenuItems, providerMenuItems } from '../../../../config/menuItems';
 import { showToast } from '../../../../lib/interaction/toast';
 import {
@@ -36,7 +37,9 @@ type Draft = Omit<ManualSeriesDef, 'seasons'> & { seasons: { episodes: DraftEpis
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const GENRES = genreMenuItems.filter((item) => item.value !== 'All');
-const PROVIDERS = providerMenuItems.filter((item) => item.value !== 'All');
+const PROVIDERS = providerMenuItems
+  .filter((item) => item.value !== 'All')
+  .map((item) => item.value);
 
 let keySeq = 0;
 const withKey = (episode: ManualEpisode): DraftEpisode => ({ ...episode, key: `e${++keySeq}` });
@@ -516,21 +519,18 @@ export function ManualSeriesEditor({
           </div>
           <div className="adm-field adm-field--wide">
             <span className="adm-field__label">Anbieter</span>
-            <div className="adm-chips">
-              {PROVIDERS.map((provider) => {
-                const on = draft.providers.includes(provider.value);
-                return (
-                  <button
-                    key={provider.value}
-                    type="button"
-                    className={`adm-chip${on ? ' adm-chip--on' : ''}`}
-                    aria-pressed={on}
-                    onClick={() => patch({ providers: toggle(draft.providers, provider.value) })}
-                  >
-                    {provider.label}
-                  </button>
-                );
-              })}
+            <ProviderPicker
+              value={draft.providers}
+              onChange={(providers) => patch({ providers })}
+              quick={PROVIDERS}
+              chipClass="adm-chip"
+              chipOnClass="adm-chip--on"
+              inputClass="adm-input"
+              searchLabel="Dienst aus einem anderen Land suchen"
+              emptyLabel="Kein Dienst gefunden."
+            />
+            <div className="adm-note">
+              Gilt in allen Ländern. Die Suche kennt jeden Dienst, den TMDB weltweit führt.
             </div>
           </div>
         </div>

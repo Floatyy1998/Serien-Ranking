@@ -141,6 +141,7 @@
 }
 
 .sgs .dk-stage__below .sgs__actions,
+.sgs .dk-stage__below .sgs__field--providers,
 .sgs .dk-stage__below .sgs__backdrop-empty {
   grid-column: 1 / -1;
 }
@@ -179,7 +180,8 @@
     justify-content: stretch;
   }
 
-  .sgs .dk-stage__below .sgs__actions {
+  .sgs .dk-stage__below .sgs__actions,
+  .sgs .dk-stage__below .sgs__field--providers {
     grid-column: 1 / 3;
   }
 

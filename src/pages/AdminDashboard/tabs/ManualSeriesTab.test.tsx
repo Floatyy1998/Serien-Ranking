@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   uploadManualSeriesImage: vi.fn(),
   fetchStaticCatalogSeries: vi.fn(),
   showToast: vi.fn(),
+  fetchProviderDirectory: vi.fn(),
 }));
 
 vi.mock('../../../services/catalog/manualSeries', () => ({
@@ -27,6 +28,9 @@ vi.mock('../../../services/catalog/manualSeries', () => ({
 }));
 vi.mock('../../../services/catalog/staticCatalog', () => ({
   fetchStaticCatalogSeries: api.fetchStaticCatalogSeries,
+}));
+vi.mock('../../../services/catalog/providerDirectory', () => ({
+  fetchProviderDirectory: api.fetchProviderDirectory,
 }));
 vi.mock('../../../lib/interaction/toast', () => ({ showToast: api.showToast }));
 
@@ -64,6 +68,9 @@ beforeEach(() => {
     series: { '344136': def() },
     submissions: [submission],
   });
+  api.fetchProviderDirectory.mockResolvedValue([
+    { name: 'Atres Player', id: 62, logo: 'https://logo/atres.png', regions: { ES: 16 } },
+  ]);
   api.fetchStaticCatalogSeries.mockResolvedValue({
     '1396': { title: 'Breaking Bad', poster: '', seasonCount: 5, episodeCount: 62 },
   });
@@ -158,6 +165,24 @@ describe('ManualSeriesTab', () => {
       id: submission.id,
       useImages: ['poster'],
     });
+  });
+
+  it('speichert im Editor einen Dienst aus einem anderen Land', async () => {
+    api.saveManualSeries.mockResolvedValue({ id: 344136, def: def() });
+    render(<ManualSeriesTab />);
+    await screen.findByText('Adrian vs. Falk');
+    fireEvent.click(screen.getByText('Bearbeiten'));
+    expect(screen.getByRole('button', { name: 'YouTube' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+    expect(screen.getByRole('button', { name: 'RTL+' }).getAttribute('aria-pressed')).toBe('false');
+    fireEvent.change(screen.getByLabelText('Dienst aus einem anderen Land suchen'), {
+      target: { value: 'atres' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Atres Player/ }));
+    fireEvent.click(screen.getByText('Speichern'));
+    await waitFor(() => expect(api.saveManualSeries).toHaveBeenCalledTimes(1));
+    expect(api.saveManualSeries.mock.calls[0][1].providers).toEqual(['YouTube', 'Atres Player']);
   });
 
   it('speichert im Editor getauschte Folgen mit ihren IDs', async () => {

@@ -38,6 +38,16 @@ describe('ProviderBadges', () => {
     expect(screen.queryByAltText('CompletelyUnknownProvider')).not.toBeInTheDocument();
   });
 
+  it('zeigt bei selbst gepflegten Serien auch Dienste außerhalb der deutschen Auswahl', () => {
+    render(
+      <ProviderBadges
+        providers={[{ name: 'Atres Player', logo: 'https://logo/atres.png' }]}
+        allowAll
+      />
+    );
+    expect(screen.getByAltText('Atres Player')).toBeInTheDocument();
+  });
+
   it('nimmt in DE auch die werbefinanzierte Stufe (YouTube Free)', () => {
     render(
       <ProviderBadges

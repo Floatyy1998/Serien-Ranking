@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   submitSuggestion: vi.fn(),
   prepareSuggestionImage: vi.fn(),
   showToast: vi.fn(),
+  fetchProviderDirectory: vi.fn(),
 }));
 
 vi.mock('../../services/catalog/seriesSuggestions', () => ({
@@ -19,6 +20,9 @@ vi.mock('../../services/catalog/manualSeries', () => ({
   ManualSeriesError: class ManualSeriesError extends Error {
     code?: string;
   },
+}));
+vi.mock('../../services/catalog/providerDirectory', () => ({
+  fetchProviderDirectory: api.fetchProviderDirectory,
 }));
 vi.mock('../../lib/interaction/toast', () => ({ showToast: api.showToast }));
 vi.mock('../../components/ui', () => ({
@@ -44,6 +48,10 @@ const renderPage = (path = '/suggest-series') =>
 
 beforeEach(() => {
   api.fetchMySuggestions.mockResolvedValue({ submissions: [], maxOpen: 3 });
+  api.fetchProviderDirectory.mockResolvedValue([
+    { name: 'Atres Player', id: 62, logo: 'https://logo/atres.png', regions: { ES: 16 } },
+    { name: 'YouTube', id: 192, logo: 'https://logo/youtube.png', regions: { DE: 13 } },
+  ]);
 });
 
 afterEach(() => {
@@ -93,6 +101,31 @@ describe('SuggestSeriesPage', () => {
       { name: '', airDate: '', airTime: '', runtime: 0 },
     ]);
     await waitFor(() => expect(api.fetchMySuggestions).toHaveBeenCalledTimes(2));
+  });
+
+  it('lässt einen Dienst aus einem anderen Land wählen und YouTube abwählen', async () => {
+    api.submitSuggestion.mockResolvedValue({ id: 'x' });
+    renderPage('/suggest-series?title=Formato');
+    const youtube = screen.getByRole('button', { name: 'YouTube' });
+    expect(youtube.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.change(screen.getByPlaceholderText('https://www.youtube.com/playlist?list=…'), {
+      target: { value: 'https://youtu.be/abc' },
+    });
+    expect(youtube.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.change(screen.getByLabelText('Anderen Dienst suchen'), {
+      target: { value: 'atres' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Atres Player/ }));
+    fireEvent.click(youtube);
+    fireEvent.click(screen.getByText('Vorschlag senden'));
+    await waitFor(() => expect(api.submitSuggestion).toHaveBeenCalledTimes(1));
+    expect(api.submitSuggestion.mock.calls[0][0].providers).toEqual(['Atres Player']);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'YouTube' }).getAttribute('aria-pressed')).toBe(
+        'false'
+      )
+    );
+    expect(screen.queryByRole('button', { name: 'Atres Player' })).toBeNull();
   });
 
   it('schickt Uhrzeit nur mit Datum und übernimmt sie für die nächste Folge', async () => {

@@ -426,6 +426,40 @@ describe('Weniger Anfragen: Datei-Versionen, geteilte Abrufe, Deltas', () => {
     expect(lastUrlFor('seriesMeta.json')).toMatch(/seriesMeta\.json\?v=100$/);
   });
 
+  it('lässt außerhalb von DE die Anbieter selbst gepflegter Serien stehen', async () => {
+    const pin = globalThis as { __TVRANK_TEST_REGION__?: string };
+    pin.__TVRANK_TEST_REGION__ = 'ES';
+    try {
+      const youtube = { id: 192, logo: 'https://logo/y.png', name: 'YouTube' };
+      server.files['seriesMeta.json'] = {
+        ok: true,
+        status: 200,
+        json: {
+          '1': {
+            title: 'Nur in DE',
+            providers: [{ id: 1, logo: 'https://logo/r.png', name: 'RTL+' }],
+          },
+          '2': { title: 'Auch in ES', providers: [] },
+          '2000000001': { title: 'Webserie', manual: true, providers: [youtube] },
+        },
+      };
+      server.files['providers/ES.json'] = {
+        ok: true,
+        status: 200,
+        json: { series: { '2': [{ id: 8, logo: 'https://logo/n.png', name: 'Netflix' }] } },
+      };
+      const { fetchStaticCatalogSeries } = await load();
+
+      const catalog = await fetchStaticCatalogSeries();
+
+      expect(catalog?.['1'].providers).toEqual([]);
+      expect(catalog?.['2'].providers.map((p) => p.name)).toEqual(['Netflix']);
+      expect(catalog?.['2000000001'].providers).toEqual([youtube]);
+    } finally {
+      pin.__TVRANK_TEST_REGION__ = 'DE';
+    }
+  });
+
   it('lädt die Film-Starttermine der Watch-Region einmal und mit ihrer Datei-Version', async () => {
     server.versionFiles = { 'releases/DE.json': 70 };
     server.files['releases/DE.json'] = { ok: true, status: 200, json: { '7': '2026-12-17|' } };

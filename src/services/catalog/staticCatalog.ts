@@ -619,13 +619,13 @@ async function getRegionProviders(): Promise<RegionProvidersOverlay | null> {
   }
 }
 
-function applyRegionProviders<T extends { providers: RegionProviderEntry[] }>(
+function applyRegionProviders<T extends { providers: RegionProviderEntry[]; manual?: boolean }>(
   data: Record<string, T>,
   entries: Record<string, RegionProviderEntry[]> | undefined
 ): Record<string, T> {
   const out: Record<string, T> = {};
   for (const key in data) {
-    out[key] = { ...data[key], providers: entries?.[key] ?? [] };
+    out[key] = data[key].manual ? data[key] : { ...data[key], providers: entries?.[key] ?? [] };
   }
   return out;
 }

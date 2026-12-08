@@ -2,6 +2,7 @@ import { Add, AddPhotoAlternate, DeleteOutlined, Wallpaper } from '@mui/icons-ma
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DetailStage } from '../../components/detail/kit/DetailKit';
+import { ProviderPicker } from '../../components/provider/ProviderPicker';
 import { PageHeader, PageLayout } from '../../components/ui';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
@@ -40,6 +41,8 @@ interface DraftEpisode {
   runtime: string;
 }
 
+const QUICK_PROVIDERS = ['YouTube'];
+
 let keySeq = 0;
 const newEpisode = (previous?: DraftEpisode): DraftEpisode => ({
   key: ++keySeq,
@@ -72,6 +75,7 @@ export function SuggestSeriesPage() {
   const [overview, setOverview] = useState('');
   const [note, setNote] = useState('');
   const [production, setProduction] = useState(true);
+  const [pickedProviders, setPickedProviders] = useState<string[] | null>(null);
   const [seasons, setSeasons] = useState<DraftEpisode[][]>(() => [[newEpisode()]]);
   const [active, setActive] = useState(0);
   const [images, setImages] = useState<ManualImages>({});
@@ -103,6 +107,8 @@ export function SuggestSeriesPage() {
     void loadMine();
   }, [loadMine]);
 
+  const linkedToYouTube = isYouTubeLink(normalizeSuggestionLink(link) || '');
+  const providers = pickedProviders ?? (linkedToYouTube ? ['YouTube'] : []);
   const seasonIndex = Math.min(active, seasons.length - 1);
   const episodes = seasons[seasonIndex];
   const episodeCount = seasons.reduce((sum, list) => sum + list.length, 0);
@@ -161,7 +167,7 @@ export function SuggestSeriesPage() {
       title: title.trim(),
       overview: overview.trim(),
       production,
-      providers: normalized && isYouTubeLink(normalized) ? ['YouTube'] : [],
+      providers,
       seasons: seasons.map((list) => ({
         episodes: list.map((episode) => ({
           name: episode.name.trim(),
@@ -185,6 +191,7 @@ export function SuggestSeriesPage() {
       setOverview('');
       setNote('');
       setProduction(true);
+      setPickedProviders(null);
       setSeasons([[newEpisode()]]);
       setActive(0);
       setImages({});
@@ -373,6 +380,19 @@ export function SuggestSeriesPage() {
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="sgs__field sgs__field--providers">
+              <span className="sgs__label">{t('Wo läuft sie?')}</span>
+              <ProviderPicker
+                value={providers}
+                onChange={setPickedProviders}
+                quick={QUICK_PROVIDERS}
+                chipClass="sgs__chip"
+                chipOnClass="sgs__chip--on"
+                inputClass="glass-input"
+                searchLabel={t('Anderen Dienst suchen')}
+                emptyLabel={t('Kein Dienst gefunden.')}
+              />
             </div>
             {images.backdrop ? (
               <div className="sgs__actions">

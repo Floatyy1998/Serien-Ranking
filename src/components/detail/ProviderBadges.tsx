@@ -41,6 +41,8 @@ interface ProviderBadgesProps {
   tmdbId?: number;
   /** Media Type für spezifischere Links */
   mediaType?: 'tv' | 'movie';
+  /** Selbst gepflegte Serien: der Anbieter ist von Hand gesetzt und gilt überall. */
+  allowAll?: boolean;
 }
 
 export const ProviderBadges: React.FC<ProviderBadgesProps> = ({
@@ -51,6 +53,7 @@ export const ProviderBadges: React.FC<ProviderBadgesProps> = ({
   searchTitle,
   tmdbId, // Für Direkt-Links zur Titelseite (siehe getProviderTitleUrl)
   mediaType, // 'tv' | 'movie' — medientyp-spezifische Direkt-Links
+  allowAll = false,
 }) => {
   const { currentTheme } = useTheme();
   if (!providers || (Array.isArray(providers) && providers.length === 0)) return null;
@@ -107,6 +110,7 @@ export const ProviderBadges: React.FC<ProviderBadgesProps> = ({
     // Whitelist gilt nur für die DE-Region — andere Länder haben eigene Dienste
     // (Hulu, Peacock, …), die hier nicht hart gepflegt werden können.
     const isAllowed =
+      allowAll ||
       watchRegion !== 'DE' ||
       allowedProviders.some(
         (allowed) =>

@@ -432,6 +432,7 @@ export const HeroSection = memo<HeroSectionProps>(
             searchTitle={series.title || series.name}
             tmdbId={seriesId}
             mediaType="tv"
+            allowAll={series.manual === true}
           />
         )}
         <ProviderOverrideButton

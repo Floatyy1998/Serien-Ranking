@@ -64,6 +64,9 @@ const dict: Record<string, string> = {
   'Nur fürs Internet': 'Internet only',
   'Gedacht ist das für Serien, die im Netz laufen. Netflix und Co. findest du wie immer über die Suche.':
     'This is meant for series that run online. Netflix and friends are in the search as always.',
+  'Wo läuft sie?': 'Where can you watch it?',
+  'Anderen Dienst suchen': 'Search for another service',
+  'Kein Dienst gefunden.': 'No service found.',
 };
 
 export default dict;
