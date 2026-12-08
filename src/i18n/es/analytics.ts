@@ -372,8 +372,8 @@ const dict: Record<string, string> = {
   'Meine Top Manga': 'Mis mejores manga',
   'Meine Top Bücher': 'Mis mejores libros',
   'Ab {date}': 'Desde el {date}',
-  'Dein Jahresrückblick läuft vom 6. bis 31. Dezember. Gezählt wird alles vom 1. Januar bis 5. Dezember.':
-    'Tu resumen del año está disponible del 6 al 31 de diciembre. Cuenta todo del 1 de enero al 5 de diciembre.',
+  'Dein Jahresrückblick läuft eine Woche lang, vom 6. bis 12. Dezember. Gezählt wird alles vom 1. Januar bis 5. Dezember.':
+    'Tu resumen del año está disponible durante una semana, del 6 al 12 de diciembre. Cuenta todo del 1 de enero al 5 de diciembre.',
 };
 
 export default dict;

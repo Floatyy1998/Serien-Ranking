@@ -165,7 +165,7 @@ export const WrappedNotAvailablePage: React.FC<Props> = ({ year, onBack }) => {
         }}
       >
         {t(
-          'Dein Jahresrückblick läuft vom 6. bis 31. Dezember. Gezählt wird alles vom 1. Januar bis 5. Dezember.'
+          'Dein Jahresrückblick läuft eine Woche lang, vom 6. bis 12. Dezember. Gezählt wird alles vom 1. Januar bis 5. Dezember.'
         )}
       </motion.p>
 

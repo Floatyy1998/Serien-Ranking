@@ -30,7 +30,7 @@ import { useWrappedConfig } from './useWrappedConfig';
 
 const snap = (data: unknown): Snapshot => ({ val: () => data });
 
-// Außerhalb des Wrapped-Zeitraums (6.12. bis 31.12.), sonst schaltet der Kalender ein.
+// Außerhalb des Wrapped-Zeitraums (6.12. bis 12.12.), sonst schaltet der Kalender ein.
 const setToday = (iso: string) => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(iso));

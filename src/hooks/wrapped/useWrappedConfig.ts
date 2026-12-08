@@ -1,7 +1,7 @@
 /**
  * Ob Wrapped gerade läuft und für welches Jahr.
  *
- * Der Kalender entscheidet (6.12. bis 31.12., siehe lib/wrapped/wrappedPeriod);
+ * Der Kalender entscheidet (6.12. bis 12.12., siehe lib/wrapped/wrappedPeriod);
  * `config/wrapped` in Firebase kann es nur vorziehen (`enabled: true`, optional
  * mit `year`) oder anhalten (`paused: true`).
  */
