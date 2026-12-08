@@ -12,6 +12,7 @@ import {
   HealthAndSafety,
   History,
   HourglassBottom,
+  LiveTv,
   Message,
   NewReleases,
   Refresh,
@@ -46,6 +47,7 @@ import { ConfigTab } from './tabs/ConfigTab';
 import { NewEpisodesTab } from './tabs/NewEpisodesTab';
 import { AnimeFillerTab } from './tabs/AnimeFillerTab';
 import { CrossoversTab } from './tabs/CrossoversTab';
+import { ManualSeriesTab } from './tabs/ManualSeriesTab';
 import { TmdbAheadTab } from './tabs/TmdbAheadTab';
 import { PerformanceTab } from './tabs/PerformanceTab';
 import { StartupTab } from './tabs/StartupTab';
@@ -129,6 +131,12 @@ const TABS = [
     label: 'Crossover',
     group: 'Inhalte',
     icon: <SwapHoriz style={{ fontSize: 16 }} />,
+  },
+  {
+    id: 'manual-series',
+    label: 'Eigene Serien',
+    group: 'Inhalte',
+    icon: <LiveTv style={{ fontSize: 16 }} />,
   },
   { id: 'performance', label: 'Perf', group: 'Betrieb', icon: <Timer style={{ fontSize: 16 }} /> },
   {
@@ -304,6 +312,7 @@ export function AdminDashboardPage() {
               {activeTab === 'tmdb-ahead' && <TmdbAheadTab />}
               {activeTab === 'anime-filler' && <AnimeFillerTab />}
               {activeTab === 'crossovers' && <CrossoversTab />}
+              {activeTab === 'manual-series' && <ManualSeriesTab />}
               {activeTab === 'performance' && <PerformanceTab theme={currentTheme} />}
               {activeTab === 'startup' && <StartupTab />}
               {activeTab === 'client-errors' && <ClientErrorsTab />}

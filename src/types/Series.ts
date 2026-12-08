@@ -94,5 +94,6 @@ export interface Series {
   watch_providers?: Record<string, unknown>; // Provider data from TMDB
   first_air_date?: string;
   status?: string;
+  manual?: boolean;
   cast?: { id: number; name: string; character?: string; profile_path?: string }[]; // Cast data from TMDB
 }

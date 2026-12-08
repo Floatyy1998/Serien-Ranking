@@ -36,6 +36,7 @@ import social from './social';
 import watchplan from './watchplan';
 import people from './people';
 import interests from './interests';
+import suggest from './suggest';
 
 const en: Record<string, string> = {
   ...analytics,
@@ -70,6 +71,7 @@ const en: Record<string, string> = {
   ...watchplan,
   ...people,
   ...interests,
+  ...suggest,
 };
 
 export default en;

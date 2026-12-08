@@ -7,9 +7,11 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { peopleLeadResults, type PersonHit } from '../../../lib/person/personSearch';
+import { withManualHits } from '../../../lib/series/manualSeries';
 import { rankSearchResults } from '../../../lib/text/searchRelevance';
 import { tmdbFetch } from '../../../services/api/tmdbClient';
 import { searchPeople } from '../../../services/api/tmdbPeople';
+import { searchManualSeries } from '../../../services/catalog/manualSeries';
 
 export interface QuickResult {
   id: number;
@@ -139,19 +141,20 @@ export function useHomeQuickSearch(active = true, searchMedia = true): UseHomeQu
     const id = ++reqId.current;
     const timer = setTimeout(async () => {
       try {
-        const [tv, mv, hits] = await Promise.all([
+        const [tv, mv, hits, manualHits] = await Promise.all([
           tmdbFetch<TmdbListResponse>('search/tv', { query: q, page: 1 }),
           tmdbFetch<TmdbListResponse>('search/movie', { query: q, page: 1 }),
           searchPeople(q).catch(() => [] as PersonHit[]),
+          searchManualSeries(q),
         ]);
         if (id !== reqId.current) return; // veraltete Antwort verwerfen
 
         const tag = (arr: TmdbListResponse['results'], type: 'series' | 'movie') =>
           (arr || []).map((r) => ({ ...r, type }));
 
-        const merged: QuickResult[] = rankSearchResults(
-          [...tag(tv.results, 'series'), ...tag(mv.results, 'movie')],
-          q
+        const merged: QuickResult[] = withManualHits(
+          rankSearchResults([...tag(tv.results, 'series'), ...tag(mv.results, 'movie')], q),
+          tag(manualHits, 'series')
         )
           .map((r) => ({
             id: r.id,

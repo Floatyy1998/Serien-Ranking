@@ -37,6 +37,7 @@ vi.mock('react-router-dom', async () => {
 });
 vi.mock('@mui/icons-material', () => ({
   Add: () => null,
+  AddToQueue: () => null,
   Check: () => null,
   ChevronRight: () => null,
   Close: () => null,

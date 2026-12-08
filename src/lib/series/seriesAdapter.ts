@@ -199,6 +199,9 @@ export function mergeToSeriesView(
     vote_average: 0,
     vote_count: 0,
     release_date: '',
+    ...(catalog.manual ? { manual: true } : {}),
+    ...(catalog.overview ? { overview: catalog.overview } : {}),
+    ...(catalog.firstAirDate ? { first_air_date: catalog.firstAirDate } : {}),
   };
 }
 

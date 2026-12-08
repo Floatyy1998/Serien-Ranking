@@ -2,7 +2,7 @@
 
 import { Close, History, Search, TrendingUp } from '@mui/icons-material';
 import { motion } from 'framer-motion';
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import type { useTheme } from '../../contexts/ThemeContext';
 import { tapScale, tapScaleTight } from '../../lib/motion';
 import { t } from '../../services/i18n';
@@ -13,6 +13,7 @@ export interface SearchSuggestionsProps {
   onSelectTerm: (term: string) => void;
   onRemoveRecent: (term: string) => void;
   currentTheme: ReturnType<typeof useTheme>['currentTheme'];
+  footer?: ReactNode;
 }
 
 export const SearchSuggestions = memo(
@@ -22,6 +23,7 @@ export const SearchSuggestions = memo(
     onSelectTerm,
     onRemoveRecent,
     currentTheme,
+    footer,
   }: SearchSuggestionsProps) => {
     return (
       <motion.div
@@ -117,6 +119,7 @@ export const SearchSuggestions = memo(
             </div>
           </section>
         )}
+        {footer}
       </motion.div>
     );
   }

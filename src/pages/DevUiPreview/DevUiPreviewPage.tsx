@@ -120,6 +120,11 @@ import { ChatReplyPreview, EpisodeSharePreview } from './ChatSharePreviews';
 import { DuoShellPreview } from './DuoShellPreview';
 import { HomeSectionColorsPreview } from './HomeSectionColorsPreview';
 import { AdminTicketsPreview } from './AdminTicketsPreview';
+import {
+  ManualSeriesEditorPreview,
+  SuggestSeriesLinkPreview,
+  SuggestSeriesPreview,
+} from './ManualSeriesPreviews';
 import { ProfileStatsPreview } from './ProfilePreviews';
 import { RatingsBooksPreview } from './RatingsPreviews';
 import { TasteMatchOverviewPreview, TasteMatchReadingPreview } from './TasteMatchPreviews';
@@ -244,6 +249,22 @@ const VIEWS: { id: string; label: string; render: () => React.ReactNode }[] = [
   { id: 'theme', label: 'Design', render: () => <ThemePage /> },
   { id: 'settings', label: 'Einstellungen', render: () => <SettingsPage /> },
   { id: 'admin-tickets', label: 'Admin: Tickets', render: () => <AdminTicketsPreview /> },
+  {
+    id: 'manual-series-editor',
+    label: 'Admin: Eigene Serie',
+    render: () => <ManualSeriesEditorPreview />,
+  },
+  {
+    id: 'manual-series-review',
+    label: 'Admin: Vorschlag prüfen',
+    render: () => <ManualSeriesEditorPreview review />,
+  },
+  { id: 'suggest-series', label: 'Serie vorschlagen', render: () => <SuggestSeriesPreview /> },
+  {
+    id: 'suggest-series-link',
+    label: 'Serie vorschlagen: Einstieg',
+    render: () => <SuggestSeriesLinkPreview />,
+  },
   { id: 'wrapped', label: 'Wrapped', render: () => <WrappedPreview /> },
   { id: 'invite-sheet', label: 'Einladen', render: () => <InviteSheetPreview /> },
   { id: 'delete-progress', label: 'Konto löschen', render: () => <DeleteProgressPreview /> },

@@ -25,6 +25,7 @@ import { SearchSuggestions } from './SearchSuggestions';
 import { useSearchPage } from './useSearchPage';
 import type { SearchTypeFilter } from './useSearchPage';
 import { InterestPeopleHint } from '../../components/search/InterestPeopleHint';
+import { SuggestSeriesLink } from '../../components/search/SuggestSeriesLink';
 import './SearchPage.css';
 
 export const SearchPage = memo(() => {
@@ -331,6 +332,9 @@ export const SearchPage = memo(() => {
               </div>
 
               {!peopleFirst && people.length > 0 && peopleSection(true)}
+              {(searchType === 'all' || searchType === 'series') && (
+                <SuggestSeriesLink query={searchQuery} />
+              )}
             </motion.div>
           ) : searchQuery && error && !loading ? (
             <motion.div key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -365,6 +369,9 @@ export const SearchPage = memo(() => {
                     : { label: t('Suche löschen'), onClick: () => setSearchQuery('') }
                 }
               />
+              {(searchType === 'all' || searchType === 'series') && (
+                <SuggestSeriesLink query={searchQuery} />
+              )}
             </motion.div>
           ) : (
             <SearchSuggestions
@@ -373,6 +380,9 @@ export const SearchPage = memo(() => {
               onSelectTerm={setSearchQuery}
               onRemoveRecent={removeRecentSearch}
               currentTheme={currentTheme}
+              footer={
+                searchType === 'all' || searchType === 'series' ? <SuggestSeriesLink /> : null
+              }
             />
           )}
         </AnimatePresence>

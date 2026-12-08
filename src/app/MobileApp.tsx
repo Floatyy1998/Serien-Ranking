@@ -53,6 +53,7 @@ import {
   PatchNotesPage,
   AdminDashboardPage,
   BugReportPage,
+  SuggestSeriesPage,
   MangaDetailPage,
   MangaSearchPage,
   ReadingLayoutPage,
@@ -470,6 +471,14 @@ export const MobileApp = () => {
                 element={
                   <Layout hideNav>
                     <BugReportPage />
+                  </Layout>
+                }
+              />
+              <Route
+                path="/suggest-series"
+                element={
+                  <Layout hideNav>
+                    <SuggestSeriesPage />
                   </Layout>
                 }
               />

@@ -14,15 +14,18 @@ import {
   type QuickRatingSheetState,
 } from '../../hooks/rating/useQuickRatingSheet';
 import { preloadImage } from '../../lib/image/preloadImage';
+import { withManualHits } from '../../lib/series/manualSeries';
 import { rankSearchResults } from '../../lib/text/searchRelevance';
 import { backendFetch } from '../../services/api/backendApi';
 import { t } from '../../services/i18n';
 import { markMovieWatched } from '../../services/rating/quickRating';
 import { tmdbFetch } from '../../services/api/tmdbClient';
+import { searchManualSeries } from '../../services/catalog/manualSeries';
 import { logMovieAdded, logSeriesAdded } from '../../features/badges/minimalActivityLogger';
 import { isMovieWatched, overallRatingValue } from '../../lib/rating/rating';
 import { filterItemsByActiveProviders } from '../Discover/watchProviderFilter';
 import type { Movie as MovieType } from '../../types/Movie';
+import { getImageUrl } from '../../utils/imageUrl';
 import type { Series } from '../../types/Series';
 
 export interface SearchResult {
@@ -296,13 +299,14 @@ export const useSearchPage = (
 
         // Erst DE laden; EN nur nachladen, wenn ein DE-Titel nicht-lateinisch ist
         // (EN dient rein als Titel-Fallback — spart die Hälfte der TMDB-Calls).
-        const [seriesDE, movieDE] = await Promise.all([
+        const [seriesDE, movieDE, manualHits] = await Promise.all([
           wantSeries
             ? tmdbFetch<TmdbSearchResponse>('search/tv', { query })
             : Promise.resolve(null),
           wantMovies
             ? tmdbFetch<TmdbSearchResponse>('search/movie', { query })
             : Promise.resolve(null),
+          wantSeries ? searchManualSeries(query) : Promise.resolve([]),
         ]);
 
         const needsEnSeries = (seriesDE?.results || []).some((i) =>
@@ -369,7 +373,10 @@ export const useSearchPage = (
           );
         }
 
-        const ranked = rankSearchResults(results, query);
+        const ranked = withManualHits(
+          rankSearchResults(results, query),
+          manualHits.map((hit): SearchResult => ({ ...hit, type: 'series', inList: false }))
+        );
 
         // F7: optional auf die aktiven Abos einschränken (client-seitig, weil
         // TMDBs `/search` keinen `with_watch_providers`-Filter kennt).
@@ -437,9 +444,8 @@ export const useSearchPage = (
       }
 
       // Warm the larger poster in parallel with the lazy Detail-route chunk.
-      // TMDB poster_path is a relative path → build a w500 absolute URL.
       if (item.poster_path) {
-        preloadImage(`https://image.tmdb.org/t/p/w500${item.poster_path}`);
+        preloadImage(getImageUrl(item.poster_path, 'w500', ''));
       }
 
       if (item.type === 'series') {

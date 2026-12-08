@@ -47,6 +47,7 @@ export const useSeriesData = (id: string | undefined): UseSeriesDataResult => {
       hiddenSeriesList.find((s: Series) => s.id.toString() === id)
     );
   }, [seriesList, hiddenSeriesList, id]);
+  const manualKnown = localSeries?.manual === true;
 
   // Beim Wechsel der Serie muss alles weg, was zur vorigen gehoert. Die Felder
   // werden unten nur gesetzt, wenn die neue Antwort sie mitbringt — ohne diesen
@@ -69,6 +70,10 @@ export const useSeriesData = (id: string | undefined): UseSeriesDataResult => {
   useEffect(() => {
     const apiKey = getTmdbApiKey();
     if (!id || !apiKey) return;
+    if (manualKnown) {
+      setProviders([]);
+      return;
+    }
 
     // Wechselt die Serie waehrend eine Anfrage laeuft, darf deren spaete
     // Antwort die neue Serie nicht ueberschreiben.
@@ -119,7 +124,7 @@ export const useSeriesData = (id: string | undefined): UseSeriesDataResult => {
     return () => {
       abgebrochen = true;
     };
-  }, [id]);
+  }, [id, manualKnown]);
 
   // Serie nicht in der eigenen Liste: Vollabruf aus dem Katalog, sonst TMDB.
   // Frueher stand hier
@@ -185,7 +190,7 @@ export const useSeriesData = (id: string | undefined): UseSeriesDataResult => {
     tmdbSeries,
     isReadOnlyTmdbSeries,
     loading,
-    tmdbBackdrop,
+    tmdbBackdrop: tmdbBackdrop ?? (series?.manual ? (series.backdrop ?? null) : null),
     providers,
     tmdbRating,
     imdbRating,

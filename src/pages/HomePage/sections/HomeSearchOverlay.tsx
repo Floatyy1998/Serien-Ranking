@@ -50,6 +50,7 @@ import { useReadingAreas } from '../../../hooks/ui/useReadingAreas';
 import { useMangaList } from '../../../contexts/MangaListContext';
 import { useBooksList } from '../../../contexts/BooksListContext';
 import { InterestPeopleHint } from '../../../components/search/InterestPeopleHint';
+import { SuggestSeriesLink } from '../../../components/search/SuggestSeriesLink';
 import './HomeSearchOverlay.css';
 
 export type SearchFilter = 'all' | 'series' | 'movies' | 'people' | 'manga' | 'books';
@@ -299,6 +300,7 @@ export const HomeSearchOverlay = memo(
       [results, filter]
     );
     const shownPeople = filter === 'all' || filter === 'people' ? people : [];
+    const seriesInScope = filter === 'series' || (filter === 'all' && !reading);
     // Die Reihen melden ihren Stand erst nach dem Rendern; die Query dazu merken,
     // damit „Keine Treffer" in der Lesen-Suche nicht vor der ersten Meldung aufblitzt.
     const queryRef = useRef(query);
@@ -806,6 +808,7 @@ export const HomeSearchOverlay = memo(
                     >
                       <Search style={{ fontSize: '40px', opacity: 0.5 }} />
                       <p>{t('Keine Treffer für „{query}“', { query })}</p>
+                      {seriesInScope && <SuggestSeriesLink query={query} />}
                     </motion.div>
                   ) : (
                     <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -818,6 +821,7 @@ export const HomeSearchOverlay = memo(
                         </div>
                       )}
                       {!peopleFirst && shownPeople.length > 0 && renderPeople(shownPeople, true)}
+                      {seriesInScope && <SuggestSeriesLink query={query} />}
                     </motion.div>
                   )
                 ) : null}
@@ -941,6 +945,7 @@ export const HomeSearchOverlay = memo(
                           )}
                         </div>
                       )}
+                    {seriesInScope && <SuggestSeriesLink />}
                   </motion.div>
                 )}
               </div>

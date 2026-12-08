@@ -162,6 +162,11 @@ export const BugReportPage = lazyWithRetry(() =>
     default: m.BugReportPage,
   }))
 );
+export const SuggestSeriesPage = lazyWithRetry(() =>
+  import(/* webpackChunkName: "suggest-series" */ '../pages/SuggestSeries').then((m) => ({
+    default: m.SuggestSeriesPage,
+  }))
+);
 export const SubscriptionsPage = lazyWithRetry(() =>
   import(/* webpackChunkName: "subscriptions" */ '../pages/Subscriptions').then((m) => ({
     default: m.SubscriptionsPage,

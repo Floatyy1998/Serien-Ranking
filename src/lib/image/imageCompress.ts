@@ -33,7 +33,7 @@ export interface PreparedImage {
   contentType: string;
 }
 
-async function loadDimensions(file: File): Promise<{ width: number; height: number }> {
+export async function loadDimensions(file: File): Promise<{ width: number; height: number }> {
   if (typeof createImageBitmap === 'function') {
     const bmp = await createImageBitmap(file);
     const dims = { width: bmp.width, height: bmp.height };
@@ -55,7 +55,11 @@ async function loadDimensions(file: File): Promise<{ width: number; height: numb
   });
 }
 
-async function drawToCanvas(file: File, width: number, height: number): Promise<HTMLCanvasElement> {
+export async function drawToCanvas(
+  file: File,
+  width: number,
+  height: number
+): Promise<HTMLCanvasElement> {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;

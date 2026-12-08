@@ -94,6 +94,21 @@ const ISO_L = new Date(UNIX_L * 1000).toISOString();
 
 describe('mergeToSeriesView', () => {
   describe('Wrapper-Shapes & Basisfelder', () => {
+    it('reicht die Angaben einer selbst gepflegten Serie durch', () => {
+      const manual = mergeToSeriesView(
+        2000000001,
+        makeCatalog({ manual: true, overview: 'Zwei fliegen los.', firstAirDate: '2026-11-22' }),
+        makeUserRef()
+      );
+      expect(manual.manual).toBe(true);
+      expect(manual.overview).toBe('Zwei fliegen los.');
+      expect(manual.first_air_date).toBe('2026-11-22');
+
+      const normal = mergeToSeriesView(1396, makeCatalog(), makeUserRef());
+      expect(normal.manual).toBeUndefined();
+      expect('overview' in normal).toBe(false);
+    });
+
     it('verpackt Catalog-Felder in die Legacy-Wrapper-Shapes (poster/genre/provider/imdb/wo/production)', () => {
       const result = mergeToSeriesView(1396, makeCatalog(), makeUserRef());
       expect(result.poster).toEqual({ poster: '/poster.jpg' });

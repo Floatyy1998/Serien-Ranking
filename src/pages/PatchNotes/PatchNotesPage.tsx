@@ -108,6 +108,37 @@ export const PatchNotesPage = () => {
 
   const releases: PatchRelease[] = [
     {
+      version: t('Dezember 2026 – Webserien von YouTube'),
+      date: '2026-12-08',
+      features: [
+        {
+          icon: <SmartDisplay />,
+          color: currentTheme.primary,
+          title: t('Webserien sind da'),
+          description: t(
+            'TMDB führt keine YouTube-Serien. Wir jetzt schon: Webserien stehen im Katalog und lassen sich abhaken und bewerten wie jede andere Serie.'
+          ),
+        },
+        {
+          icon: <PlaylistAdd />,
+          color: currentTheme.accent,
+          title: t('Fehlt eine? Schlag sie vor'),
+          description: t(
+            'Titel, Link und Folgen eintragen, auf Wunsch mit Poster. Wir schauen kurz drüber, dann steht sie im Katalog und in deiner Liste.'
+          ),
+          link: { label: t('Webserie vorschlagen'), path: '/suggest-series' },
+        },
+        {
+          icon: <Public />,
+          color: currentTheme.status.success,
+          title: t('Nur fürs Internet'),
+          description: t(
+            'Gedacht ist das für Serien, die im Netz laufen. Netflix und Co. findest du wie immer über die Suche.'
+          ),
+        },
+      ],
+    },
+    {
       version: t('November 2026 – Sechs neue Pets und 100 neue Sachen'),
       date: '2026-11-25',
       features: [

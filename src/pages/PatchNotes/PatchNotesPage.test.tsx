@@ -112,9 +112,7 @@ describe('PatchNotesPage', () => {
   it('zeigt das neueste Update offen und ältere als Zeitleiste', () => {
     render(<PatchNotesPage />);
     expect(screen.getByText('Patch Notes')).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Sechs neue Pets und 100 neue Sachen' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Webserien von YouTube' })).toBeInTheDocument();
     const older = screen.getByRole('button', { name: /Anime-Season-Kalender/ });
     expect(older).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Neue Seite: Anime-Season-Kalender')).toBeNull();
@@ -129,8 +127,8 @@ describe('PatchNotesPage', () => {
 
   it('navigiert über den Link-Knopf einer Karte', () => {
     render(<PatchNotesPage />);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Zur Statistik' })[0]);
-    expect(navigateMock).toHaveBeenCalledWith('/stats');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Webserie vorschlagen' })[0]);
+    expect(navigateMock).toHaveBeenCalledWith('/suggest-series');
     expect(navigateMock).toHaveBeenCalledTimes(1);
   });
 });

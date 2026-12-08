@@ -21,6 +21,10 @@ export interface CatalogSeries {
   lastUpdated: number;
   originCountry?: string[];
   originalLanguage?: string;
+  /** Selbst gepflegte Serie: TMDB kennt sie nicht, alle Angaben stehen im Katalog. */
+  manual?: boolean;
+  overview?: string;
+  firstAirDate?: string;
   seasons?: Record<string, CatalogSeason>;
 }
 

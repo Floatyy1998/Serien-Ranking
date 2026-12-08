@@ -2,6 +2,7 @@ import type { SvgIconComponent } from '@mui/icons-material';
 import { DEFAULT_EPISODE_RUNTIME_MINUTES } from '../../lib/episode/seriesMetrics';
 import { ADMIN_UID } from '../../config/admin';
 import {
+  AddToQueue,
   AdminPanelSettings,
   AutoAwesome,
   AutoStories,
@@ -49,6 +50,7 @@ import type { Book } from '../../types/Book';
 import type { Manga } from '../../types/Manga';
 import type { Movie as MovieType } from '../../types/Movie';
 import { hasEpisodeAired } from '../../utils/episodeDate';
+import { getImageUrl } from '../../utils/imageUrl';
 
 export interface UserProfileData {
   username?: string;
@@ -198,7 +200,7 @@ export const useProfileData = (): UseProfileDataResult => {
         }))
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 6)
-        .map((s) => `https://image.tmdb.org/t/p/w1280${s.backdrop}`),
+        .map((s) => getImageUrl(s.backdrop, 'w1280', '')),
     [seriesList]
   );
 
@@ -343,6 +345,12 @@ export const useProfileData = (): UseProfileDataResult => {
         icon: Settings,
         color: currentTheme.text.secondary,
         path: '/settings',
+      },
+      {
+        label: t('Webserie vorschlagen'),
+        icon: AddToQueue,
+        color: currentTheme.accent,
+        path: '/suggest-series',
       },
       {
         label: t('Ideen & Probleme'),
