@@ -165,6 +165,21 @@ describe('calculateTopProviders', () => {
     expect(result.every((p) => p.percentage === 100 && p.minutesWatched === 45)).toBe(true);
   });
 
+  it('rechnet Prozent gegen die gesamte Watchtime, auch Titel ohne Provider', () => {
+    const result = calculateTopProviders(
+      [
+        ep({ episodeRuntime: 60, providers: ['Netflix'] }),
+        ep({ episodeRuntime: 30, providers: ['Netflix', 'HBO Max'] }),
+        ep({ episodeRuntime: 90 }),
+      ],
+      [mov({ runtime: 120 })]
+    );
+    expect(result.map((p) => [p.name, p.percentage])).toEqual([
+      ['Netflix', 30],
+      ['HBO Max', 10],
+    ]);
+  });
+
   it('leeres providers-Array [] unterdrückt den provider-Fallback', () => {
     expect(calculateTopProviders([ep({ providers: [], provider: 'Netflix' })], [])).toEqual([]);
   });

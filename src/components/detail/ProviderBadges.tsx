@@ -7,6 +7,8 @@ import {
   handleProviderLinkClick,
   providerNeedsClipboardCopy,
 } from '../../lib/provider/providerLinks';
+import { getProviderLogoUrl } from '../../lib/provider/providerMerge';
+import { resellerChannelBrand } from '../../lib/provider/providerName';
 import { t } from '../../services/i18n';
 import { pickProviderRegion, providerTiers, watchRegion } from '../../services/settings/region';
 
@@ -125,15 +127,27 @@ export const ProviderBadges: React.FC<ProviderBadgesProps> = ({
     return false;
   };
 
+  const toBrand = (p: Provider): Provider => {
+    const brand = resellerChannelBrand(p?.provider_name || p?.name || '');
+    if (!brand) return p;
+    return {
+      ...p,
+      provider_name: brand,
+      name: brand,
+      logo_path: undefined,
+      logo: getProviderLogoUrl(brand),
+    };
+  };
+
   if (Array.isArray(providers)) {
-    providerList = providers.filter(filterAndDedupe);
+    providerList = providers.map(toBrand).filter(filterAndDedupe);
   } else {
     const regionEntry =
       pickProviderRegion(providers.results) ??
       pickProviderRegion(providers as Record<string, ProviderRegionEntry | undefined>);
     const tiers = providerTiers(regionEntry);
     const flat = tiers.length > 0 ? tiers : providers.flatrate;
-    if (flat) providerList = flat.filter(filterAndDedupe);
+    if (flat) providerList = flat.map(toBrand).filter(filterAndDedupe);
   }
 
   if (!providerList || providerList.length === 0) return null;

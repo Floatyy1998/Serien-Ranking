@@ -31,7 +31,7 @@ import { tmdbFetch } from '../../services/api/tmdbClient';
 import { pickProviderTiers } from '../../services/settings/region';
 import { tmdbLogoUrl } from '../../hooks/provider/useProviderLogos';
 import { anilistLinkCountsForDe } from '../../services/api/anilistProviderFallback';
-import { getProviderLogoUrl } from '../../lib/provider/providerMerge';
+import { getChannelBrandLogoUrl, getProviderLogoUrl } from '../../lib/provider/providerMerge';
 import { normalizeProviderName } from '../../services/detection/providerChangeDetection';
 import { getEpisodeAirDate } from '../../utils/episodeDate';
 import { franchiseTitle, stripSeasonSuffix } from './animeFormat';
@@ -227,7 +227,10 @@ async function fetchGermanDetails(
     if (!entry.provider_name) continue;
     const normalized = normalizeProviderName(entry.provider_name);
     if (!normalized || seen.has(normalized)) continue;
-    const logo = tmdbLogoUrl(entry.logo_path, 'w92') || getProviderLogoUrl(normalized);
+    const logo =
+      getChannelBrandLogoUrl(entry.provider_name) ||
+      tmdbLogoUrl(entry.logo_path, 'w92') ||
+      getProviderLogoUrl(normalized);
     if (!logo) continue;
     seen.add(normalized);
     providers.push({ name: normalized, logo });

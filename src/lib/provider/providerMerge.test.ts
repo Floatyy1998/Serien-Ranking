@@ -150,6 +150,13 @@ describe('mergeProviders', () => {
     expect(mergeProviders({ live: [{ name: 'Wow Fiction Amazon Channel' }] })).toEqual([]);
   });
 
+  it('Channel eines ganzen Dienstes wird zum Dienst mit dessen Logo', () => {
+    const out = mergeProviders({
+      live: [{ provider_id: 2578, provider_name: 'RTL+ Max Amazon Channel', logo_path: '/ch.png' }],
+    });
+    expect(out).toEqual([{ id: 2578, name: 'RTL+', logo: getProviderLogoUrl('RTL+') }]);
+  });
+
   it('Eintrag ohne Namen wird uebersprungen', () => {
     expect(mergeProviders({ catalog: [{ id: 5 }] })).toEqual([]);
   });

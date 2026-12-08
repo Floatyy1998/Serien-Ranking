@@ -9,7 +9,7 @@
  * statischen Map nachgereicht.
  */
 
-import { normalizeProviderName } from './providerName';
+import { normalizeProviderName, resellerChannelBrand } from './providerName';
 
 /**
  * Statisches Logo-Mapping (normalisierter Provider-Name → TMDB-CDN-Logo-URL).
@@ -35,6 +35,11 @@ const PROVIDER_LOGOS: Record<string, string> = {
 
 export function getProviderLogoUrl(name: string): string | undefined {
   return PROVIDER_LOGOS[name];
+}
+
+export function getChannelBrandLogoUrl(rawName: string): string | undefined {
+  const brand = resellerChannelBrand(rawName);
+  return brand ? PROVIDER_LOGOS[brand] : undefined;
 }
 
 /** Kanonische Liste der zuordenbaren Streaming-Dienste (DE-Auswahl). */
@@ -138,7 +143,7 @@ export function mergeProviders(input: MergeProviderInput): MergedProvider[] {
     if (!normalized) return;
     if (seen.has(normalized)) return;
     seen.add(normalized);
-    const logo = unified.logo || PROVIDER_LOGOS[normalized];
+    const logo = getChannelBrandLogoUrl(unified.name) || unified.logo || PROVIDER_LOGOS[normalized];
     out.push({ ...unified, name: normalized, logo });
   };
 

@@ -156,9 +156,7 @@ export function calculateTopProviders(
       existing.minutes += runtime; // Volle Zeit für jeden Provider
       providerMap.set(providerName, existing);
     }
-    if (providers.length > 0) {
-      totalMinutes += runtime;
-    }
+    totalMinutes += runtime;
   }
 
   // Sammle Provider aus Movie-Events
@@ -179,9 +177,7 @@ export function calculateTopProviders(
       existing.minutes += runtime; // Volle Zeit für jeden Provider
       providerMap.set(providerName, existing);
     }
-    if (providers.length > 0) {
-      totalMinutes += runtime;
-    }
+    totalMinutes += runtime;
   }
 
   if (providerMap.size === 0) {

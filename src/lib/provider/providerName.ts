@@ -8,8 +8,25 @@ import { SUPPORTED_PROVIDERS } from '../../config/menuItems';
  * extrahiert, damit reine lib/-Module (providerColors, providerMerge) nicht
  * aus services/ importieren müssen.
  */
+const RESELLER_CHANNEL = /\s+(?:amazon|apple tv)\s+channel\s*$/i;
+const CHANNEL_BRANDS: [RegExp, string][] = [
+  [/^rtl ?(?:\+|plus)(?: max| premium)?$/i, 'RTL+'],
+  [/^crunchyroll$/i, 'Crunchyroll'],
+  [/^paramount ?(?:\+|plus)$/i, 'Paramount Plus'],
+  [/^(?:hbo )?max$/i, 'HBO Max'],
+];
+
+// TMDB führt manche Titel nur unter dem Channel des Dienstes; Teilpakete wie "Wow Fiction" bleiben draußen.
+export const resellerChannelBrand = (name: string): string | null => {
+  if (!RESELLER_CHANNEL.test(name)) return null;
+  const rest = name.replace(RESELLER_CHANNEL, '').trim();
+  return CHANNEL_BRANDS.find(([pattern]) => pattern.test(rest))?.[1] ?? null;
+};
+
 export const normalizeProviderName = (name: string): string | null => {
   const lower = name.toLowerCase();
+  const channelBrand = resellerChannelBrand(name);
+  if (channelBrand) return channelBrand;
   // "X Channel"-Einträge auf TMDB sind kostenpflichtige Add-Ons innerhalb anderer
   // Plattformen (z.B. "Wow Fiction Amazon Channel" — ein WOW-Channel über Prime).
   // Diese gehören NICHT zum Standard-Abo des Wirts und werden ignoriert, sonst

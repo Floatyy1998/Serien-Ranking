@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { SUPPORTED_PROVIDERS } from '../../config/menuItems';
 import { normalizeProviderName } from '../../lib/provider/providerName';
+import { getChannelBrandLogoUrl } from '../../lib/provider/providerMerge';
 import { useSeriesList } from '../../contexts/SeriesListContext';
 import { useMovieList } from '../../contexts/MovieListContext';
 import { calculateOverallRating } from '../../lib/rating/rating';
@@ -279,7 +280,9 @@ async function enrichRecsWithTMDB(recs: Recommendation[]): Promise<Recommendatio
           providers = pickProviderTiers(provData.results)
             .map((p) => ({
               name: normalizeProviderName(p.provider_name) ?? p.provider_name,
-              logo: p.logo_path ? `https://image.tmdb.org/t/p/w45${p.logo_path}` : '',
+              logo:
+                getChannelBrandLogoUrl(p.provider_name) ??
+                (p.logo_path ? `https://image.tmdb.org/t/p/w45${p.logo_path}` : ''),
             }))
             .filter((p) => {
               if (seen.has(p.name)) return false;

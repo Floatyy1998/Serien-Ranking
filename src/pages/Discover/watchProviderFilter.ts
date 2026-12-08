@@ -18,6 +18,7 @@
  */
 
 import { SUPPORTED_PROVIDERS } from '../../config/menuItems';
+import { resellerChannelBrand } from '../../lib/provider/providerName';
 import { tmdbFetch } from '../../services/api/tmdbClient';
 import { pickProviderTiers } from '../../services/settings/region';
 import type { TmdbWatchProvidersResponse } from '../../services/api/tmdb.types';
@@ -38,6 +39,8 @@ export interface ProviderFilterableItem {
  */
 export function normalizeProviderName(name: string): string | null {
   const lower = name.toLowerCase();
+  const channelBrand = resellerChannelBrand(name);
+  if (channelBrand) return channelBrand;
   // "X Channel"-Einträge sind kostenpflichtige Add-Ons in anderen Plattformen
   // (z.B. "Wow Fiction Amazon Channel") und gehören nicht zum Standard-Abo.
   if (lower.includes(' channel')) return null;

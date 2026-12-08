@@ -63,6 +63,21 @@ describe('ProviderBadges', () => {
     expect(screen.getByAltText('YouTube Free')).toBeInTheDocument();
   });
 
+  it('zeigt den Channel eines ganzen Dienstes als den Dienst, andere Channels nicht', () => {
+    render(
+      <ProviderBadges
+        providers={[
+          { provider_name: 'RTL+ Max Amazon Channel', logo_path: '/ch.png' },
+          { provider_name: 'Wow Fiction Amazon Channel', logo_path: '/w.png' },
+        ]}
+      />
+    );
+    const logo = screen.getByAltText('RTL+');
+    expect(logo).toHaveAttribute('src', expect.stringContaining('image.tmdb.org'));
+    expect(logo).not.toHaveAttribute('src', expect.stringContaining('/ch.png'));
+    expect(screen.queryByAltText('Wow Fiction Amazon Channel')).not.toBeInTheDocument();
+  });
+
   it('shows a +N overflow badge when providers exceed maxDisplay', () => {
     render(
       <ProviderBadges

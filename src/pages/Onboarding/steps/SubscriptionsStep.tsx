@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { FREE_PROVIDERS, SUBSCRIPTION_PROVIDERS } from '../../../config/menuItems';
 import { getProviderBrand } from '../../Subscriptions/providerBrands';
-import { getProviderLogoUrl } from '../../../lib/provider/providerMerge';
+import { getChannelBrandLogoUrl, getProviderLogoUrl } from '../../../lib/provider/providerMerge';
 import { normalizeProviderName } from '../../../lib/provider/providerName';
 import { watchRegion } from '../../../services/settings/region';
 import { tmdbFetch } from '../../../services/api/tmdbClient';
@@ -58,7 +58,9 @@ export const SubscriptionsStep: React.FC<Props> = ({
           seen.add(name);
           tiles.push({
             name,
-            logo: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : undefined,
+            logo:
+              getChannelBrandLogoUrl(p.provider_name) ??
+              (p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : undefined),
           });
           if (tiles.length >= 16) break;
         }

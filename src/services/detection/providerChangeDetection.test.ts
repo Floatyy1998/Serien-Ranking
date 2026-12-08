@@ -53,10 +53,22 @@ describe('normalizeProviderName — Alias-Mapping', () => {
   });
 });
 
-describe('normalizeProviderName — Channel-Ausschluss (hat Vorrang)', () => {
-  it('"… Channel" wird immer verworfen, auch mit Marken-Substring', () => {
+describe('normalizeProviderName — Channels', () => {
+  it('Teilpakete und fremde Channels werden verworfen, auch mit Marken-Substring', () => {
     expect(normalizeProviderName('Wow Fiction Amazon Channel')).toBeNull();
-    expect(normalizeProviderName('Paramount+ Amazon Channel')).toBeNull();
+    expect(normalizeProviderName('Seven Entertainment Amazon Channel')).toBeNull();
+    expect(normalizeProviderName('ARD Plus Apple TV channel')).toBeNull();
+    expect(normalizeProviderName('RTL Crime Amazon Channel')).toBeNull();
+    expect(normalizeProviderName('Apple TV Amazon Channel')).toBeNull();
+  });
+
+  it('der Channel eines ganzen Dienstes zählt als der Dienst selbst', () => {
+    expect(normalizeProviderName('RTL+ Max Amazon Channel')).toBe('RTL+');
+    expect(normalizeProviderName('Crunchyroll Amazon Channel')).toBe('Crunchyroll');
+    expect(normalizeProviderName('Paramount+ Amazon Channel')).toBe('Paramount Plus');
+    expect(normalizeProviderName('Paramount Plus Apple TV channel')).toBe('Paramount Plus');
+    expect(normalizeProviderName('HBO Max Amazon Channel')).toBe('HBO Max');
+    expect(normalizeProviderName('ZDF Select Amazon Channel ')).toBeNull();
   });
 });
 

@@ -447,13 +447,14 @@ describe('calculateTopProviders', () => {
     ]);
   });
 
-  it('Events, deren Provider alle wegnormalisiert werden, zählen nicht in die Prozent-Basis', () => {
+  it('Prozent-Basis ist die gesamte Watchtime, auch Events ohne zuordenbaren Provider', () => {
     const result = calculateTopProviders(
       [
         ep({ episodeRuntime: 45, providers: ['Netflix'] }),
-        ep({ episodeRuntime: 500, providers: ['Wow Fiction Amazon Channel'] }), // fällt raus
+        ep({ episodeRuntime: 90, providers: ['Wow Fiction Amazon Channel'] }),
+        ep({ episodeRuntime: 45, providers: [] }),
       ],
-      []
+      [mov({ runtime: 120 })]
     );
     expect(result).toEqual([
       {
@@ -462,7 +463,7 @@ describe('calculateTopProviders', () => {
         movieCount: 0,
         totalCount: 1,
         minutesWatched: 45,
-        percentage: 100,
+        percentage: 15,
       },
     ]);
   });

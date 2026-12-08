@@ -17,6 +17,11 @@ import type { CompactBookEvent } from '../../lib/books/bookEvents';
 import type { WrappedMangaEvent } from '../../services/wrapped/manga';
 import { t } from '../../services/i18n';
 import { countsForWrapped, wrappedCutoff } from '../../lib/wrapped/wrappedPeriod';
+import { fillMissingProviders, PROVIDER_BACKFILL_YEAR } from '../../lib/wrapped/providerBackfill';
+import {
+  fetchStaticCatalogMovies,
+  fetchStaticCatalogSeries,
+} from '../../services/catalog/staticCatalog';
 
 const SLIDE_TRANSITION_MS = 800;
 
@@ -207,15 +212,24 @@ export const useWrappedData = (): UseWrappedDataResult => {
       try {
         setLoading(true);
 
-        const [allEvents, allBinges, allMangaEvents, allReadEvents] = await Promise.all([
-          WatchActivityService.getEventsForYear(user.uid, year),
-          WatchActivityService.getBingeSessionsForYear(user.uid, year),
-          fetchMangaEvents(user.uid, year).catch(() => []),
-          fetchBookEvents(user.uid, year).catch(() => []),
-        ]);
+        const needsProviderBackfill = year === PROVIDER_BACKFILL_YEAR;
+        const [allEvents, allBinges, allMangaEvents, allReadEvents, catalogSeries, catalogMovies] =
+          await Promise.all([
+            WatchActivityService.getEventsForYear(user.uid, year),
+            WatchActivityService.getBingeSessionsForYear(user.uid, year),
+            fetchMangaEvents(user.uid, year).catch(() => []),
+            fetchBookEvents(user.uid, year).catch(() => []),
+            needsProviderBackfill ? fetchStaticCatalogSeries().catch(() => null) : null,
+            needsProviderBackfill ? fetchStaticCatalogMovies().catch(() => null) : null,
+          ]);
         // Stichtag: gezählt wird bis einschließlich 5.12., damit der Rückblick
-        // während seiner Laufzeit (6.12. bis 31.12.) immer denselben Stand zeigt.
-        const events = allEvents.filter((e) => countsForWrapped(Date.parse(e.timestamp), year));
+        // während seiner Laufzeit (6.12. bis 12.12.) immer denselben Stand zeigt.
+        const events = fillMissingProviders(
+          allEvents.filter((e) => countsForWrapped(Date.parse(e.timestamp), year)),
+          year,
+          catalogSeries,
+          catalogMovies
+        );
         const bingeSessions = allBinges.filter((b) =>
           countsForWrapped(Date.parse(b.startedAt), year)
         );

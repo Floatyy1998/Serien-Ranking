@@ -5,6 +5,7 @@
  */
 
 import { normalizeProviderName } from '../../lib/provider/providerName';
+import { getChannelBrandLogoUrl } from '../../lib/provider/providerMerge';
 import { pickProviderTiers, watchRegion } from '../settings/region';
 import { fetchStaticCatalogMovies, fetchStaticCatalogSeries } from './staticCatalog';
 import { tmdbFetch } from '../api/tmdbClient';
@@ -56,7 +57,7 @@ function toProviders(entries: { name?: string; logo?: string }[]): ItemProvider[
   const out: ItemProvider[] = [];
   for (const entry of entries) {
     const raw = entry?.name ?? '';
-    const logo = entry?.logo ?? '';
+    const logo = getChannelBrandLogoUrl(raw) ?? entry?.logo ?? '';
     if (!raw || !logo) continue;
     // Channel-Add-Ons sind kein eigenes Abo — normalizeProviderName verwirft sie.
     const name = normalizeProviderName(raw);
