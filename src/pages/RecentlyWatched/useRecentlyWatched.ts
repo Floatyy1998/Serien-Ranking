@@ -244,6 +244,7 @@ export const useRecentlyWatched = (): UseRecentlyWatchedResult => {
         runtimeMinutes: ep.runtime || series?.episodeRuntime || DEFAULT_EPISODE_RUNTIME_MINUTES,
         isRewatch: true,
         genres: series?.genre?.genres,
+        providers: series?.provider?.provider?.map((p) => p.name),
         seriesHidden: series?.hidden,
         badgeCounters: false,
       });

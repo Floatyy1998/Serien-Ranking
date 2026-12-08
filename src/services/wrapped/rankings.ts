@@ -56,6 +56,20 @@ export function calculateTopMovies(movies: MovieWatchEvent[], limit = 5): TopMov
     .slice(0, limit);
 }
 
+// Die Extension loggte bis 12/2026 die deutschen TMDB-Namen statt der Katalog-Genres.
+const GERMAN_GENRE_NAMES: Record<string, string> = {
+  Komödie: 'Comedy',
+  Krimi: 'Crime',
+  Familie: 'Family',
+  Dokumentarfilm: 'Documentary',
+};
+
+const IGNORED_GENRES = new Set(['All', 'all', 'Alle', 'alle']);
+
+const countableGenres = (genres: string[]): string[] => [
+  ...new Set(genres.filter((g) => !IGNORED_GENRES.has(g)).map((g) => GERMAN_GENRE_NAMES[g] ?? g)),
+];
+
 export function calculateTopGenres(
   episodes: EpisodeWatchEvent[],
   movies: MovieWatchEvent[],
@@ -64,14 +78,11 @@ export function calculateTopGenres(
   const genreMap = new Map<string, { count: number; minutes: number }>();
   let totalMinutes = 0;
 
-  // Genres die ignoriert werden sollen (zu generisch)
-  const ignoredGenres = new Set(['All', 'all', 'Alle', 'alle']);
-
   // Sammle Genres aus Episode-Events
   for (const episode of episodes) {
     if (episode.genres && episode.genres.length > 0) {
       // Filtere ignorierte Genres heraus
-      const validGenres = episode.genres.filter((g) => !ignoredGenres.has(g));
+      const validGenres = countableGenres(episode.genres);
       if (validGenres.length === 0) continue;
 
       const minutesPerGenre =
@@ -90,7 +101,7 @@ export function calculateTopGenres(
   for (const movie of movies) {
     if (movie.genres && movie.genres.length > 0) {
       // Filtere ignorierte Genres heraus
-      const validGenres = movie.genres.filter((g) => !ignoredGenres.has(g));
+      const validGenres = countableGenres(movie.genres);
       if (validGenres.length === 0) continue;
 
       const minutesPerGenre = (movie.runtime || 120) / validGenres.length;

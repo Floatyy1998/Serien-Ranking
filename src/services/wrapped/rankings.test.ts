@@ -101,6 +101,21 @@ describe('calculateTopGenres', () => {
     expect(result).toEqual([{ genre: 'Drama', count: 1, percentage: 100, minutesWatched: 45 }]);
   });
 
+  it('zählt deutsche TMDB-Namen aus alten Extension-Events zum Katalog-Genre', () => {
+    const result = calculateTopGenres(
+      [
+        ep({ episodeRuntime: 30, genres: ['Comedy'] }),
+        ep({ episodeRuntime: 30, genres: ['Komödie', 'Comedy'] }),
+        ep({ episodeRuntime: 40, genres: ['Krimi'] }),
+      ],
+      []
+    );
+    expect(result).toEqual([
+      { genre: 'Comedy', count: 2, percentage: 60, minutesWatched: 60 },
+      { genre: 'Crime', count: 1, percentage: 40, minutesWatched: 40 },
+    ]);
+  });
+
   it('liefert [] ohne Genre-Daten', () => {
     expect(calculateTopGenres([ep()], [mov()])).toEqual([]);
     expect(calculateTopGenres([], [])).toEqual([]);

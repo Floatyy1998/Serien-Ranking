@@ -46,6 +46,7 @@ const mkSeries = (): Series =>
     title: 'Alpha',
     poster: { poster: '/p.jpg' },
     genre: { genres: ['Drama'] },
+    provider: { provider: [{ id: 298, logo: '/rtl.jpg', name: 'RTL+' }] },
     seasons: [
       {
         seasonNumber: 0,
@@ -142,7 +143,7 @@ describe('useRecentlyWatched', () => {
       })
     );
     expect(runEpisodeWatchFanout).toHaveBeenCalledWith(
-      expect.objectContaining({ isRewatch: true, badgeCounters: false })
+      expect.objectContaining({ isRewatch: true, badgeCounters: false, providers: ['RTL+'] })
     );
     expect(result.current.completingEpisodes.has('1-0-0')).toBe(true);
   });
