@@ -17,14 +17,23 @@ vi.mock('../../../hooks/wrapped/useWrappedConfig', () => ({
   useWrappedConfig: () => ({ enabled: cfg.enabled, year: cfg.year, loading: cfg.loading }),
 }));
 
+const setToday = (iso: string) => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(iso));
+};
+
 beforeEach(() => {
+  setToday('2026-11-16T12:00:00');
   navigateMock.mockReset();
   cfg.enabled = true;
   cfg.year = 2025;
   cfg.loading = false;
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('WrappedNotification', () => {
   it('renders nothing while loading', () => {
@@ -43,6 +52,28 @@ describe('WrappedNotification', () => {
     render(<WrappedNotification />);
     expect(screen.getByText('Dein Wrapped ist da')).toBeInTheDocument();
     expect(screen.getByText('2025')).toBeInTheDocument();
+  });
+
+  it('zeigt außerhalb der Wrapped-Woche keinen Endtermin', () => {
+    render(<WrappedNotification />);
+    expect(screen.getByText('Entdecke deinen Jahresrückblick')).toBeInTheDocument();
+    expect(screen.queryByText(/Nur /)).toBeNull();
+  });
+
+  it('nennt während der Wrapped-Woche den letzten Tag', () => {
+    setToday('2026-12-08T12:00:00');
+    cfg.year = 2026;
+    render(<WrappedNotification />);
+    expect(screen.getByText('Nur bis 12. Dezember')).toBeInTheDocument();
+    expect(screen.queryByText('Entdecke deinen Jahresrückblick')).toBeNull();
+    expect(screen.getByRole('button').getAttribute('aria-label')).toContain('Nur bis 12. Dezember');
+  });
+
+  it('sagt am letzten Tag „Nur noch heute“', () => {
+    setToday('2026-12-12T20:00:00');
+    cfg.year = 2026;
+    render(<WrappedNotification />);
+    expect(screen.getByText('Nur noch heute')).toBeInTheDocument();
   });
 
   it('navigates to /wrapped when clicked', () => {

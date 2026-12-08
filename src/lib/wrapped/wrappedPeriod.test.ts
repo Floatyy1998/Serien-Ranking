@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   countsForWrapped,
+  liveWrappedLastDay,
   liveWrappedYear,
   resolveWrapped,
   upcomingWrappedYear,
@@ -29,6 +30,13 @@ describe('Wrapped-Zeitraum', () => {
       expect(liveWrappedYear(at(year, 12, 12, 23))).toBe(year);
       expect(liveWrappedYear(at(year, 12, 13, 0))).toBeNull();
     }
+  });
+
+  it('nennt während der Woche den letzten Tag, sonst keinen', () => {
+    expect(liveWrappedLastDay(at(2026, 12, 6, 0))).toEqual(new Date(2026, 11, 12));
+    expect(liveWrappedLastDay(at(2026, 12, 12, 23))).toEqual(new Date(2026, 11, 12));
+    expect(liveWrappedLastDay(at(2026, 12, 13, 0))).toBeNull();
+    expect(liveWrappedLastDay(at(2026, 11, 20))).toBeNull();
   });
 
   it('kündigt nach Ablauf der Woche schon das nächste Jahr an', () => {

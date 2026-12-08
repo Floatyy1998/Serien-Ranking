@@ -202,6 +202,8 @@ const dict: Record<string, string> = {
     'Your {year} Wrapped is here – explore your year in review',
   'Dein Wrapped ist da': 'Your Wrapped is here',
   'Entdecke deinen Jahresrückblick': 'Explore your year in review',
+  'Nur bis {date}': 'Only until {date}',
+  'Nur noch heute': 'Today only',
 
   // ActivityMarquee
   Jemand: 'Someone',

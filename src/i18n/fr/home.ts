@@ -167,6 +167,8 @@ const dict: Record<string, string> = {
     "Ton Wrapped {year} est là – découvre ton bilan de l'année",
   'Dein Wrapped ist da': 'Ton Wrapped est là',
   'Entdecke deinen Jahresrückblick': "Découvre ton bilan de l'année",
+  'Nur bis {date}': "Jusqu'au {date} seulement",
+  'Nur noch heute': "Aujourd'hui seulement",
   Jemand: "Quelqu'un",
   '{who} hat „{title}" hinzugefügt': '{who} a ajouté « {title} »',
   '{who} hat „{title}" auf die Watchlist gesetzt': '{who} a mis « {title} » dans sa liste',

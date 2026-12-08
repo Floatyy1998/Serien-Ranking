@@ -25,6 +25,12 @@ export const liveWrappedYear = (now: Date): number | null => {
   return time >= wrappedCutoff(year) && time < wrappedEnd(year) ? year : null;
 };
 
+/** Der letzte Tag der laufenden Wrapped-Woche (12.12.), oder null außerhalb des Zeitraums. */
+export const liveWrappedLastDay = (now: Date): Date | null => {
+  const year = liveWrappedYear(now);
+  return year === null ? null : new Date(year, RELEASE_MONTH, RELEASE_DAY + RUN_DAYS - 1);
+};
+
 /** Das Jahr des nächsten Wrapped: nach Ablauf der Woche ist es schon das folgende. */
 export const upcomingWrappedYear = (now: Date): number => {
   const year = now.getFullYear();
