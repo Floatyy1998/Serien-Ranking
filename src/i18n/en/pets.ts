@@ -687,6 +687,7 @@ const dict: Record<string, string> = {
   'Bringt das Glück aller deiner Pets auf 100 %.': "Raises all your pets' happiness to 100%.",
   'Alle deine Pets sind satt und glücklich.': 'All your pets are full and happy.',
   'Ein weiterer Dreh am Glücksrad.': 'One more spin of the wheel of fortune.',
+  'Alle landen in deinem Vorrat.': 'All of them go into your supplies.',
   'Eine zusätzliche Mystery Box.': 'An additional Mystery Box.',
   'Rettet deine Streak, ohne dass dein Pet XP opfert.':
     'Saves your streak without your pet sacrificing XP.',

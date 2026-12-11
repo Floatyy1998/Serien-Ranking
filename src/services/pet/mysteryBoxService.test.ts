@@ -400,12 +400,28 @@ describe('openMysteryBox', () => {
 
   it('15 % der Boxen enthalten einen Vorrat (Belohnungs-Wurf ab 0,85)', async () => {
     fb.setAt(MB, { boxesOpened: 0, lastOpenedBoxNumber: 19, schemaVersion: 2 });
-    // getBoxRarity(20)=0.2 → epic; Belohnung 0.9 → Vorrat; Index 2 von [bonusBox, streakPass, elixir]
+    // getBoxRarity(20)=0.2 → epic; Belohnung 0.9 → Vorrat; Index 2 von [extraSpin, streakPass, elixir]
     const q = [0.2, 0.9, 0.99];
     vi.spyOn(Math, 'random').mockImplementation(() => (q.length ? (q.shift() as number) : 0));
     const reward = await openMysteryBox('u', 400);
     expect(reward).toMatchObject({ type: 'item', itemId: 'elixir', rarity: 'epic' });
     expect(fb.getAt('users/u/petItems/elixir')).toBe(1);
+  });
+
+  it('eine Box gibt als Vorrat einen Extra-Dreh, nie eine Bonus-Box', async () => {
+    fb.setAt(MB, { boxesOpened: 0, lastOpenedBoxNumber: 19, schemaVersion: 2 });
+    // getBoxRarity(20)=0.2 → epic; Belohnung 0.9 → Vorrat; Index 0 von [extraSpin, streakPass, elixir]
+    const q = [0.2, 0.9, 0];
+    vi.spyOn(Math, 'random').mockImplementation(() => (q.length ? (q.shift() as number) : 0));
+    const reward = await openMysteryBox('u', 400);
+    expect(reward).toMatchObject({
+      type: 'item',
+      itemId: 'extraSpin',
+      itemCount: 2,
+      label: '2× Extra-Dreh',
+    });
+    expect(fb.getAt('users/u/petItems/extraSpin')).toBe(2);
+    expect(fb.getAt('users/u/petItems/bonusBox')).toBeNull();
   });
 });
 

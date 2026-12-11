@@ -247,14 +247,31 @@ describe('performDailySpin', () => {
   });
 
   it('Vorrats-Feld (Index 1): legt ein Verbrauchsgut in den Vorrat', async () => {
-    // 0.1 → Segment 1 (Vorrat), 0.99 → Index 3 von [treat, toy, feast, extraSpin]
+    // 0.1 → Segment 1 (Vorrat), 0.99 → Index 2 von [treat, toy, feast]
     const q = [0.1, 0.99];
     vi.spyOn(Math, 'random').mockImplementation(() => (q.length ? (q.shift() as number) : 0));
 
     const result = await performDailySpin('u', 0);
     expect(result?.segmentIndex).toBe(1);
-    expect(result?.reward).toMatchObject({ type: 'item', itemId: 'extraSpin', rarity: 'uncommon' });
-    expect(fb.getAt('users/u/petItems/extraSpin')).toBe(1);
+    expect(result?.reward).toMatchObject({ type: 'item', itemId: 'feast', rarity: 'uncommon' });
+    expect(fb.getAt('users/u/petItems/feast')).toBe(1);
+  });
+
+  it('Großer Vorrat (Index 3): gibt eine Bonus-Box, nie einen Extra-Dreh', async () => {
+    // 0.3 → Segment 3, 0.9 → seltener Topf, 0.99 → Index 1 von [feast, bonusBox]
+    const q = [0.3, 0.9, 0.99];
+    vi.spyOn(Math, 'random').mockImplementation(() => (q.length ? (q.shift() as number) : 0));
+
+    const result = await performDailySpin('u', 0);
+    expect(result?.reward).toMatchObject({
+      type: 'item',
+      itemId: 'bonusBox',
+      itemCount: 2,
+      label: '2× Bonus-Box',
+      rarity: 'rare',
+    });
+    expect(fb.getAt('users/u/petItems/bonusBox')).toBe(2);
+    expect(fb.getAt('users/u/petItems/extraSpin')).toBeNull();
   });
 
   it('Großer Vorrat (Index 3): zu 25 % aus dem epischen Topf', async () => {

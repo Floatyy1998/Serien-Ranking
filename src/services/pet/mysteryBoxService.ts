@@ -6,10 +6,15 @@ import {
   pickItemReward,
 } from '../../components/pet/data/accessoryPools';
 import { PET_BACKGROUNDS } from '../../components/pet/data/petBackgrounds';
-import { PET_ITEMS, rollPetItem, type PetItemId } from '../../components/pet/data/petItems';
+import {
+  PET_ITEMS,
+  petItemRewardCount,
+  rollPetItem,
+  type PetItemId,
+} from '../../components/pet/data/petItems';
 import { t } from '../i18n';
 import { getUserPets } from './petCore';
-import { addPetItem, takePetItem } from './petItemService';
+import { addPetItem, petItemRewardLabel, takePetItem } from './petItemService';
 
 /** Interval: alle X Episoden gibt es eine Mystery Box */
 export const BOX_EVERY_N_EPISODES = 20;
@@ -29,6 +34,7 @@ export interface MysteryBoxReward {
   xpMultiplier?: number;
   xpEpisodeCount?: number;
   itemId?: PetItemId;
+  itemCount?: number;
 }
 
 export interface MysteryBoxData {
@@ -351,13 +357,14 @@ async function generateMysteryReward(
   }
 
   if (roll < 0.7 || roll >= 0.85) {
-    const itemId = rollPetItem(rarity);
+    const itemId = rollPetItem('box', rarity);
     return {
       type: 'item',
-      label: t(PET_ITEMS[itemId].name),
+      label: petItemRewardLabel(itemId),
       icon: '🎁',
       rarity: PET_ITEMS[itemId].rarity,
       itemId,
+      itemCount: petItemRewardCount(itemId),
     };
   }
 
@@ -375,7 +382,7 @@ async function generateMysteryReward(
 async function applyMysteryReward(userId: string, reward: MysteryBoxReward): Promise<void> {
   // Vorräte gehören zum Konto, nicht zu einem Pet — auch ohne lebendes Pet gutschreiben
   if (reward.type === 'item') {
-    if (reward.itemId) await addPetItem(userId, reward.itemId);
+    if (reward.itemId) await addPetItem(userId, reward.itemId, reward.itemCount ?? 1);
     return;
   }
 

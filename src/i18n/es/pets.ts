@@ -654,6 +654,7 @@ const dict: Record<string, string> = {
     'Sube la felicidad de todas tus mascotas al 100 %.',
   'Alle deine Pets sind satt und glücklich.': 'Todas tus mascotas quedan saciadas y felices.',
   'Ein weiterer Dreh am Glücksrad.': 'Un giro más en la ruleta de la suerte.',
+  'Alle landen in deinem Vorrat.': 'Todos van a tus provisiones.',
   'Eine zusätzliche Mystery Box.': 'Una Mystery Box adicional.',
   'Rettet deine Streak, ohne dass dein Pet XP opfert.':
     'Salva tu racha sin que tu mascota sacrifique XP.',

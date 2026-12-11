@@ -297,7 +297,11 @@ export const MysteryBoxOverlay: React.FC<MysteryBoxOverlayProps> = ({
                 t('{x}x XP Boost — aktiviere ihn auf der Pet-Seite!', {
                   x: reward.xpMultiplier ?? 2,
                 })}
-              {reward.type === 'item' && reward.itemId && t(PET_ITEMS[reward.itemId].description)}
+              {reward.type === 'item' &&
+                reward.itemId &&
+                ((reward.itemCount ?? 1) > 1
+                  ? t('Alle landen in deinem Vorrat.')
+                  : t(PET_ITEMS[reward.itemId].description))}
             </motion.p>
           </motion.div>
         )}

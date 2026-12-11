@@ -6,10 +6,15 @@ import {
   SPIN_EXCLUSIVE_ACCESSORIES,
 } from '../../components/pet/data/accessoryPools';
 import { PET_BACKGROUNDS } from '../../components/pet/data/petBackgrounds';
-import { PET_ITEMS, rollPetItem, type PetItemId } from '../../components/pet/data/petItems';
+import {
+  PET_ITEMS,
+  petItemRewardCount,
+  rollPetItem,
+  type PetItemId,
+} from '../../components/pet/data/petItems';
 import { t } from '../i18n';
 import { getUserPets } from './petCore';
-import { addPetItem, takePetItem } from './petItemService';
+import { addPetItem, petItemRewardLabel, takePetItem } from './petItemService';
 
 export type SpinRewardType = 'xp_boost' | 'accessory' | 'nothing' | 'background' | 'item';
 
@@ -35,6 +40,7 @@ export interface SpinReward {
   backgroundId?: string;
   // Verbrauchsgut
   itemId?: PetItemId;
+  itemCount?: number;
 }
 
 export interface DailySpinData {
@@ -66,7 +72,7 @@ export function buildSpinSegments(_streakDays: number): SpinReward[] {
       xpMultiplier: 3,
       xpEpisodeCount: 5,
     },
-    // 1: Vorrat (Leckerli, Spielzeug, Festmahl, Extra-Dreh)
+    // 1: Vorrat (Leckerli, Spielzeug, Festmahl)
     {
       type: 'item',
       label: t('Vorrat'),
@@ -84,7 +90,7 @@ export function buildSpinSegments(_streakDays: number): SpinReward[] {
       xpMultiplier: 3,
       xpEpisodeCount: 10,
     },
-    // 3: Großer Vorrat (Festmahl, Extra-Dreh, Bonus-Box, Streak-Freischein, selten Lebenselixier)
+    // 3: Großer Vorrat (Festmahl, Bonus-Box, selten Streak-Freischein und Lebenselixier)
     {
       type: 'item',
       label: t('Großer Vorrat'),
@@ -180,8 +186,9 @@ export async function getDailySpinData(userId: string): Promise<DailySpinData | 
 function asItem(reward: SpinReward, itemId: PetItemId): void {
   reward.type = 'item';
   reward.itemId = itemId;
+  reward.itemCount = petItemRewardCount(itemId);
   reward.rarity = PET_ITEMS[itemId].rarity;
-  reward.label = t(PET_ITEMS[itemId].name);
+  reward.label = petItemRewardLabel(itemId);
   reward.icon = '🎁';
 }
 
@@ -213,7 +220,7 @@ export async function performDailySpin(
 
   if (reward.type === 'item') {
     const big = segmentIndex === 3 && Math.random() < 0.25;
-    asItem(reward, rollPetItem(big ? 'epic' : reward.rarity));
+    asItem(reward, rollPetItem('spin', big ? 'epic' : reward.rarity));
   }
 
   // Accessoire-Felder: zu 30 % zuerst ein Hintergrund. Ist die Seltenheit leergesammelt, rückt
@@ -242,7 +249,7 @@ export async function performDailySpin(
       reward.label = PET_BACKGROUNDS[item.id].name;
       reward.icon = '\uD83C\uDF0C';
     } else {
-      asItem(reward, rollPetItem('rare'));
+      asItem(reward, rollPetItem('spin', 'rare'));
     }
   }
 
@@ -273,7 +280,7 @@ export async function performDailySpin(
 async function applySpinReward(userId: string, reward: SpinReward): Promise<void> {
   // Vorräte gehören zum Konto, nicht zu einem Pet — auch ohne lebendes Pet gutschreiben
   if (reward.type === 'item') {
-    if (reward.itemId) await addPetItem(userId, reward.itemId);
+    if (reward.itemId) await addPetItem(userId, reward.itemId, reward.itemCount ?? 1);
     return;
   }
 

@@ -659,6 +659,7 @@ const dict: Record<string, string> = {
     'Fait monter le bonheur de tous tes compagnons à 100 %.',
   'Alle deine Pets sind satt und glücklich.': 'Tous tes compagnons sont rassasiés et heureux.',
   'Ein weiterer Dreh am Glücksrad.': 'Un tour de plus à la roue de la fortune.',
+  'Alle landen in deinem Vorrat.': 'Tous vont dans tes provisions.',
   'Eine zusätzliche Mystery Box.': 'Une Mystery Box supplémentaire.',
   'Rettet deine Streak, ohne dass dein Pet XP opfert.':
     'Sauve ta série sans que ton compagnon sacrifie des XP.',

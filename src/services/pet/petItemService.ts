@@ -1,13 +1,22 @@
 import { dbRef, userPath } from '../db/ref';
 import {
+  PET_ITEMS,
+  petItemRewardCount,
   readPetItems,
   type PetItemCounts,
   type PetItemId,
 } from '../../components/pet/data/petItems';
 import type { Pet } from '../../types/pet.types';
+import { t } from '../i18n';
 import { getUserPets } from './petCore';
 
 const itemRef = (userId: string, id: PetItemId) => dbRef(userPath(userId, 'petItems', id));
+
+export function petItemRewardLabel(id: PetItemId): string {
+  const count = petItemRewardCount(id);
+  const name = t(PET_ITEMS[id].name);
+  return count > 1 ? `${count}× ${name}` : name;
+}
 
 export async function getPetItems(userId: string): Promise<PetItemCounts> {
   const snap = await dbRef(userPath(userId, 'petItems')).once('value');

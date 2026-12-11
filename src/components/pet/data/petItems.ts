@@ -79,41 +79,77 @@ export function readPetItems(raw: unknown): PetItemCounts {
   return counts;
 }
 
+const REWARD_COUNTS: Partial<Record<PetItemId, number>> = { extraSpin: 2, bonusBox: 2 };
+
+/** Stückzahl je Gewinn: ein Dreh gegen eine Box (oder umgekehrt) wäre bloß ein Tausch. */
+export const petItemRewardCount = (id: PetItemId): number => REWARD_COUNTS[id] ?? 1;
+
+export type PetItemSource = 'spin' | 'box';
+
+type ItemPool = readonly (readonly [PetItemId, number])[];
+
+const SMALL_POOL: ItemPool = [
+  ['treat', 1],
+  ['toy', 1],
+];
+
 /**
- * Was eine Belohnung dieser Seltenheit als Vorrat enthalten kann, mit Gewicht. Der
- * Streak-Freischein steckt nur im epischen und legendären Topf und dort mit einem Sechstel:
- * er rettet eine Streak ohne Kosten und ohne Cooldown und soll ein seltener Fund bleiben.
+ * Was eine Belohnung dieser Seltenheit als Vorrat enthalten kann, mit Gewicht, getrennt nach
+ * Quelle: das Glücksrad gibt nie einen Extra-Dreh, eine Box nie eine Bonus-Box, denn wer gerade
+ * gedreht oder geöffnet hat, dürfte sonst bloß dasselbe noch einmal. Der Streak-Freischein
+ * steckt nur im epischen und legendären Topf und dort mit einem Sechstel: er rettet eine Streak
+ * ohne Kosten und ohne Cooldown und soll ein seltener Fund bleiben.
  */
-export const ITEM_POOLS: Record<AccessoryRarity, readonly (readonly [PetItemId, number])[]> = {
-  common: [
-    ['treat', 1],
-    ['toy', 1],
-  ],
-  uncommon: [
-    ['treat', 1],
-    ['toy', 1],
-    ['feast', 1],
-    ['extraSpin', 1],
-  ],
-  rare: [
-    ['feast', 1],
-    ['extraSpin', 1],
-    ['bonusBox', 1],
-  ],
-  epic: [
-    ['bonusBox', 3],
-    ['streakPass', 1],
-    ['elixir', 2],
-  ],
-  legendary: [
-    ['bonusBox', 3],
-    ['streakPass', 1],
-    ['elixir', 2],
-  ],
+export const ITEM_POOLS: Record<PetItemSource, Record<AccessoryRarity, ItemPool>> = {
+  spin: {
+    common: SMALL_POOL,
+    uncommon: [
+      ['treat', 1],
+      ['toy', 1],
+      ['feast', 1],
+    ],
+    rare: [
+      ['feast', 1],
+      ['bonusBox', 1],
+    ],
+    epic: [
+      ['bonusBox', 3],
+      ['streakPass', 1],
+      ['elixir', 2],
+    ],
+    legendary: [
+      ['bonusBox', 3],
+      ['streakPass', 1],
+      ['elixir', 2],
+    ],
+  },
+  box: {
+    common: SMALL_POOL,
+    uncommon: [
+      ['treat', 1],
+      ['toy', 1],
+      ['feast', 1],
+      ['extraSpin', 1],
+    ],
+    rare: [
+      ['feast', 1],
+      ['extraSpin', 1],
+    ],
+    epic: [
+      ['extraSpin', 3],
+      ['streakPass', 1],
+      ['elixir', 2],
+    ],
+    legendary: [
+      ['extraSpin', 3],
+      ['streakPass', 1],
+      ['elixir', 2],
+    ],
+  },
 };
 
-export function rollPetItem(rarity: AccessoryRarity): PetItemId {
-  const pool = ITEM_POOLS[rarity];
+export function rollPetItem(source: PetItemSource, rarity: AccessoryRarity): PetItemId {
+  const pool = ITEM_POOLS[source][rarity];
   const total = pool.reduce((sum, [, weight]) => sum + weight, 0);
   let roll = Math.random() * total;
   for (const [id, weight] of pool) {

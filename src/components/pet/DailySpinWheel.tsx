@@ -539,7 +539,11 @@ export const DailySpinWheel: React.FC<DailySpinWheelProps> = ({ streakDays, onCl
                 })}
               {result.type === 'accessory' && t('Neues Accessoire freigeschaltet!')}
               {result.type === 'background' && t('Neuer Hintergrund freigeschaltet!')}
-              {result.type === 'item' && result.itemId && t(PET_ITEMS[result.itemId].description)}
+              {result.type === 'item' &&
+                result.itemId &&
+                ((result.itemCount ?? 1) > 1
+                  ? t('Alle landen in deinem Vorrat.')
+                  : t(PET_ITEMS[result.itemId].description))}
               {result.type === 'nothing' && t('Morgen hast du mehr Glück!')}
             </motion.p>
           </motion.div>
