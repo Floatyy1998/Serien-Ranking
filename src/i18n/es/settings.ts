@@ -199,6 +199,26 @@ const dict: Record<string, string> = {
   'Benachrichtigung wenn ein Streaming-Anbieter wechselt':
     'Recibe un aviso cuando cambie una plataforma de streaming',
   'Provider-Änderungs-Benachrichtigungen': 'Avisos de cambio de plataforma',
+  Push: 'Push',
+  'Push kommt über die Apps für iPhone, iPad und Android und wird dort je Gerät eingeschaltet. Was du bekommst, legst du hier fest.':
+    'Las notificaciones push llegan a través de las apps para iPhone, iPad y Android y se activan allí en cada dispositivo. Aquí eliges qué recibes.',
+  'In der App': 'En la app',
+  'Neue Folgen heute': 'Episodios nuevos de hoy',
+  'Morgens eine Übersicht, was heute bei deinen Serien erscheint':
+    'Por la mañana, un resumen de lo que se estrena hoy en tus series',
+  'Neue Staffeln': 'Temporadas nuevas',
+  'Wenn eine deiner Serien eine neue Staffel bekommt':
+    'Cuando una de tus series recibe una temporada nueva',
+  'Neue Anbieter': 'Plataformas nuevas',
+  'Wenn eine deiner Serien bei einem weiteren Streaming-Dienst verfügbar wird':
+    'Cuando una de tus series pasa a estar disponible en otra plataforma de streaming',
+  'Glücksrad und Mystery Box': 'Ruleta y caja misteriosa',
+  'Erinnerung, wenn du heute noch nicht gedreht hast oder eine Box wartet':
+    'Un recordatorio si hoy aún no has girado o te espera una caja',
+  'Wenn dein Pet Hunger hat': 'Cuando tu mascota tiene hambre',
+  'Wenn dein Streak heute zu verfallen droht': 'Cuando tu racha está a punto de perderse hoy',
+  'Die Auswahl gilt für alle deine Geräte. Nachrichten von Freunden, Anfragen und Erinnerungen aus deinem Plan kommen immer an, solange Push eingeschaltet ist.':
+    'La selección se aplica a todos tus dispositivos. Los mensajes de amigos, las solicitudes y los recordatorios de tu plan llegan siempre mientras las notificaciones push estén activadas.',
   'Erinnerungen kommen frühestens 30 Tage nach der letzten Anzeige wieder — selbst wenn die Serie weiter inaktiv ist. Schaust du eine Episode, wird die Erinnerung beim nächsten Inaktivwerden direkt wieder freigeschaltet.':
     'Los recordatorios vuelven como mínimo 30 días después de la última vez que se mostraron, aunque la serie siga inactiva. Si ves un episodio, el recordatorio se reactiva en cuanto la serie vuelva a estar inactiva.',
   'Farben anpassen': 'Personalizar colores',

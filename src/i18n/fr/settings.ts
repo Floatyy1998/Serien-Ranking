@@ -198,6 +198,27 @@ const dict: Record<string, string> = {
   'Benachrichtigung wenn ein Streaming-Anbieter wechselt':
     'Être notifié quand un service de streaming change',
   'Provider-Änderungs-Benachrichtigungen': 'Notifications de changement de service',
+  Push: 'Push',
+  'Push kommt über die Apps für iPhone, iPad und Android und wird dort je Gerät eingeschaltet. Was du bekommst, legst du hier fest.':
+    "Les notifications push passent par les apps pour iPhone, iPad et Android et s'activent là-bas sur chaque appareil. Ici, tu choisis ce que tu reçois.",
+  'In der App': "Dans l'app",
+  'Neue Folgen heute': 'Nouveaux épisodes du jour',
+  'Morgens eine Übersicht, was heute bei deinen Serien erscheint':
+    "Le matin, un aperçu de ce qui sort aujourd'hui pour tes séries",
+  'Neue Staffeln': 'Nouvelles saisons',
+  'Wenn eine deiner Serien eine neue Staffel bekommt':
+    'Quand une de tes séries reçoit une nouvelle saison',
+  'Neue Anbieter': 'Nouveaux services',
+  'Wenn eine deiner Serien bei einem weiteren Streaming-Dienst verfügbar wird':
+    'Quand une de tes séries devient disponible sur un autre service de streaming',
+  'Glücksrad und Mystery Box': 'Roue de la chance et boîte mystère',
+  'Erinnerung, wenn du heute noch nicht gedreht hast oder eine Box wartet':
+    "Un rappel si tu n'as pas encore tourné la roue aujourd'hui ou si une boîte t'attend",
+  'Wenn dein Pet Hunger hat': 'Quand ton compagnon a faim',
+  'Wenn dein Streak heute zu verfallen droht':
+    "Quand ta série de jours risque de s'arrêter aujourd'hui",
+  'Die Auswahl gilt für alle deine Geräte. Nachrichten von Freunden, Anfragen und Erinnerungen aus deinem Plan kommen immer an, solange Push eingeschaltet ist.':
+    'Ce choix vaut pour tous tes appareils. Les messages de tes amis, les demandes et les rappels de ton planning arrivent toujours tant que les notifications push sont activées.',
   'Erinnerungen kommen frühestens 30 Tage nach der letzten Anzeige wieder — selbst wenn die Serie weiter inaktiv ist. Schaust du eine Episode, wird die Erinnerung beim nächsten Inaktivwerden direkt wieder freigeschaltet.':
     "Les rappels ne reviennent pas avant 30 jours après le dernier affichage — même si la série reste inactive. Dès que tu regardes un épisode, le rappel est réactivé à la prochaine période d'inactivité.",
   'Farben anpassen': 'Personnaliser les couleurs',

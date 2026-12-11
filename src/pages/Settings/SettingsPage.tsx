@@ -25,6 +25,7 @@ import { RateAppSection } from './sections/RateAppSection';
 import { LanguageSection } from './sections/LanguageSection';
 import { ImportExportSection } from './sections/ImportExportSection';
 import { NotificationsSection } from './sections/NotificationsSection';
+import { PushSection } from './sections/PushSection';
 import { PetSection } from './sections/PetSection';
 import { SecuritySection } from './sections/SecuritySection';
 import { SGroup, SRow, SSwitch } from './kit/SettingsKit';
@@ -179,9 +180,14 @@ export const SettingsPage = () => {
     },
     benachrichtigungen: {
       left: (
-        <SGroup title={t('Benachrichtigungen')}>
-          <NotificationsSection />
-        </SGroup>
+        <>
+          <SGroup title={t('Push')}>
+            <PushSection />
+          </SGroup>
+          <SGroup title={t('In der App')}>
+            <NotificationsSection />
+          </SGroup>
+        </>
       ),
       right: (
         <SGroup title={t('Dein Pet')}>

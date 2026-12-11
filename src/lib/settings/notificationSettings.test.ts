@@ -114,6 +114,35 @@ describe('getProviderNotificationsEnabled', () => {
   });
 });
 
+describe('getPushKindSettings', () => {
+  it('ohne gespeicherte Werte sind alle Push-Arten an', async () => {
+    const { getPushKindSettings, PUSH_KINDS } = await load();
+    const settings = await getPushKindSettings(UID);
+    expect(Object.keys(settings).sort()).toEqual([...PUSH_KINDS].sort());
+    expect(Object.values(settings).every(Boolean)).toBe(true);
+  });
+
+  it('nur ein ausdrückliches false schaltet eine Art ab', async () => {
+    fb.store.set('users/u1/notificationSettings', {
+      push: { digest: false, provider: 'nope', reward: true },
+    });
+    const { getPushKindSettings } = await load();
+    const settings = await getPushKindSettings(UID);
+    expect(settings.digest).toBe(false);
+    expect(settings.provider).toBe(true);
+    expect(settings.reward).toBe(true);
+    expect(settings.season).toBe(true);
+  });
+
+  it('setPushKindEnabled schreibt unter push/{art} und invalidiert den Cache', async () => {
+    const { getPushKindSettings, setPushKindEnabled } = await load();
+    expect((await getPushKindSettings(UID)).provider).toBe(true);
+    await setPushKindEnabled(UID, 'provider', false);
+    expect(fb.store.get('users/u1/notificationSettings/push/provider')).toBe(false);
+    expect((await getPushKindSettings(UID)).provider).toBe(false);
+  });
+});
+
 describe('60s-Cache', () => {
   it('zweiter Aufruf innerhalb 60s liefert gecachten Wert; nach Ablauf frisch', async () => {
     fb.store.set('users/u1/notificationSettings', { inactiveThresholdDays: 60 });

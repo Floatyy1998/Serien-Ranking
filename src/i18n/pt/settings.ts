@@ -198,6 +198,26 @@ const dict: Record<string, string> = {
   'Benachrichtigung wenn ein Streaming-Anbieter wechselt':
     'Receba um aviso quando uma plataforma de streaming mudar',
   'Provider-Änderungs-Benachrichtigungen': 'Avisos de mudança de plataforma',
+  Push: 'Push',
+  'Push kommt über die Apps für iPhone, iPad und Android und wird dort je Gerät eingeschaltet. Was du bekommst, legst du hier fest.':
+    'O push chega pelos apps para iPhone, iPad e Android e é ativado lá em cada dispositivo. Aqui você escolhe o que recebe.',
+  'In der App': 'No app',
+  'Neue Folgen heute': 'Episódios novos de hoje',
+  'Morgens eine Übersicht, was heute bei deinen Serien erscheint':
+    'De manhã, um resumo do que estreia hoje nas suas séries',
+  'Neue Staffeln': 'Temporadas novas',
+  'Wenn eine deiner Serien eine neue Staffel bekommt':
+    'Quando uma das suas séries ganha uma temporada nova',
+  'Neue Anbieter': 'Plataformas novas',
+  'Wenn eine deiner Serien bei einem weiteren Streaming-Dienst verfügbar wird':
+    'Quando uma das suas séries fica disponível em outro serviço de streaming',
+  'Glücksrad und Mystery Box': 'Roleta e caixa misteriosa',
+  'Erinnerung, wenn du heute noch nicht gedreht hast oder eine Box wartet':
+    'Um lembrete se você ainda não girou hoje ou se uma caixa está esperando',
+  'Wenn dein Pet Hunger hat': 'Quando o seu mascote está com fome',
+  'Wenn dein Streak heute zu verfallen droht': 'Quando a sua sequência está prestes a acabar hoje',
+  'Die Auswahl gilt für alle deine Geräte. Nachrichten von Freunden, Anfragen und Erinnerungen aus deinem Plan kommen immer an, solange Push eingeschaltet ist.':
+    'A seleção vale para todos os seus dispositivos. Mensagens de amigos, pedidos e lembretes do seu plano sempre chegam enquanto o push estiver ativado.',
   'Erinnerungen kommen frühestens 30 Tage nach der letzten Anzeige wieder — selbst wenn die Serie weiter inaktiv ist. Schaust du eine Episode, wird die Erinnerung beim nächsten Inaktivwerden direkt wieder freigeschaltet.':
     'Os lembretes voltam no mínimo 30 dias depois da última vez em que apareceram, mesmo que a série continue inativa. Se você assistir a um episódio, o lembrete é liberado de novo assim que a série voltar a ficar inativa.',
   'Farben anpassen': 'Personalizar cores',

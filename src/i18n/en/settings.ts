@@ -217,6 +217,25 @@ const settings: Record<string, string> = {
   'Benachrichtigung wenn ein Streaming-Anbieter wechselt':
     'Get notified when a streaming provider changes',
   'Provider-Änderungs-Benachrichtigungen': 'Provider change notifications',
+  Push: 'Push',
+  'Push kommt über die Apps für iPhone, iPad und Android und wird dort je Gerät eingeschaltet. Was du bekommst, legst du hier fest.':
+    'Push arrives through the apps for iPhone, iPad and Android and is turned on there per device. Here you choose what you get.',
+  'In der App': 'In the app',
+  'Neue Folgen heute': 'New episodes today',
+  'Morgens eine Übersicht, was heute bei deinen Serien erscheint':
+    "A morning overview of what's out today for your shows",
+  'Neue Staffeln': 'New seasons',
+  'Wenn eine deiner Serien eine neue Staffel bekommt': 'When one of your shows gets a new season',
+  'Neue Anbieter': 'New providers',
+  'Wenn eine deiner Serien bei einem weiteren Streaming-Dienst verfügbar wird':
+    'When one of your shows becomes available on another streaming service',
+  'Glücksrad und Mystery Box': 'Daily spin and mystery box',
+  'Erinnerung, wenn du heute noch nicht gedreht hast oder eine Box wartet':
+    "A reminder when you haven't spun today or a box is waiting",
+  'Wenn dein Pet Hunger hat': 'When your pet is hungry',
+  'Wenn dein Streak heute zu verfallen droht': 'When your streak is about to end today',
+  'Die Auswahl gilt für alle deine Geräte. Nachrichten von Freunden, Anfragen und Erinnerungen aus deinem Plan kommen immer an, solange Push eingeschaltet ist.':
+    'Your selection applies to all your devices. Messages from friends, requests and reminders from your plan always arrive as long as push is turned on.',
   'Erinnerungen kommen frühestens 30 Tage nach der letzten Anzeige wieder — selbst wenn die Serie weiter inaktiv ist. Schaust du eine Episode, wird die Erinnerung beim nächsten Inaktivwerden direkt wieder freigeschaltet.':
     'Reminders come back no sooner than 30 days after they were last shown — even if the show stays inactive. Once you watch an episode, the reminder is ready again the next time the show goes inactive.',
 

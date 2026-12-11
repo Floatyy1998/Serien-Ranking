@@ -1,12 +1,6 @@
-import { NotificationsActive, PhoneIphone, SwapHoriz, TimerOutlined } from '@mui/icons-material';
+import { NotificationsActive, SwapHoriz, TimerOutlined } from '@mui/icons-material';
 import { memo, useEffect, useState } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
-import {
-  disableNativePush,
-  enableNativePush,
-  isNativePushAvailable,
-  isNativePushEnabled,
-} from '../../../services/notifications/pushNotifications';
 import {
   DEFAULT_INACTIVE_THRESHOLD_DAYS,
   DEFAULT_PROVIDER_NOTIFICATIONS_ENABLED,
@@ -30,9 +24,6 @@ export const NotificationsSection = memo(() => {
   );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [pushEnabled, setPushEnabled] = useState(isNativePushEnabled);
-  const [pushBusy, setPushBusy] = useState(false);
-  const pushAvailable = isNativePushAvailable();
 
   useEffect(() => {
     if (!user) return;
@@ -62,22 +53,6 @@ export const NotificationsSection = memo(() => {
     }
   };
 
-  const handlePushToggle = async (enabled: boolean) => {
-    if (!user || pushBusy) return;
-    setPushBusy(true);
-    try {
-      if (enabled) {
-        const ok = await enableNativePush(user.uid);
-        setPushEnabled(ok);
-      } else {
-        await disableNativePush(user.uid);
-        setPushEnabled(false);
-      }
-    } finally {
-      setPushBusy(false);
-    }
-  };
-
   const handleProviderToggle = async (enabled: boolean) => {
     if (!user || saving) return;
     setSaving(true);
@@ -91,21 +66,6 @@ export const NotificationsSection = memo(() => {
 
   return (
     <>
-      {pushAvailable && (
-        <SRow
-          icon={PhoneIphone}
-          title={t('Push-Benachrichtigungen')}
-          subtitle={t('Neue Folgen deiner Serien und Freundschaftsanfragen direkt aufs Handy')}
-          trailing={
-            <SSwitch
-              checked={pushEnabled}
-              onChange={(next) => void handlePushToggle(next)}
-              disabled={pushBusy}
-              label={t('Push-Benachrichtigungen')}
-            />
-          }
-        />
-      )}
       <SRow
         icon={TimerOutlined}
         title={t('Inaktive Serien')}

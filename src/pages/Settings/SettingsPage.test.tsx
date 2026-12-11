@@ -104,6 +104,7 @@ vi.mock('./sections/LegalSection', () => ({ LegalSection: () => <div>LEGAL_SECTI
 vi.mock('./sections/NotificationsSection', () => ({
   NotificationsSection: () => <div>NOTIF_SECTION</div>,
 }));
+vi.mock('./sections/PushSection', () => ({ PushSection: () => <div>PUSH_SECTION</div> }));
 vi.mock('./sections/PetSection', () => ({ PetSection: () => <div>PET_SECTION</div> }));
 vi.mock('./sections/LeaderboardVisibilitySection', () => ({
   LeaderboardVisibilitySection: () => <div>LEADERBOARD_SECTION</div>,
@@ -141,6 +142,7 @@ describe('SettingsPage', () => {
   it('wechselt per Kategorie-Liste den Inhalt', () => {
     renderAt();
     fireEvent.click(screen.getByRole('button', { name: /Benachrichtigungen/ }));
+    expect(screen.getByText('PUSH_SECTION')).toBeInTheDocument();
     expect(screen.getByText('NOTIF_SECTION')).toBeInTheDocument();
     expect(screen.getByText('PET_SECTION')).toBeInTheDocument();
     expect(screen.queryByText('APPEARANCE_SECTION')).not.toBeInTheDocument();

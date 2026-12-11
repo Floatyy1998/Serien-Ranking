@@ -8,9 +8,14 @@ export type InactiveThresholdOption = (typeof INACTIVE_THRESHOLD_OPTIONS)[number
 
 export const DEFAULT_PROVIDER_NOTIFICATIONS_ENABLED = true;
 
+export const PUSH_KINDS = ['digest', 'season', 'provider', 'reward', 'pet', 'streak'] as const;
+export type PushKind = (typeof PUSH_KINDS)[number];
+export type PushKindSettings = Record<PushKind, boolean>;
+
 interface NotificationSettings {
   inactiveThresholdDays?: number;
   providerNotificationsEnabled?: boolean;
+  push?: Partial<Record<PushKind, boolean>>;
 }
 
 const cache = new Map<string, { value: NotificationSettings; loadedAt: number }>();
@@ -65,6 +70,22 @@ export const setProviderNotificationsEnabled = async (
   await dbRef(userPath(userId, 'notificationSettings', 'providerNotificationsEnabled')).set(
     enabled
   );
+  invalidate(userId);
+};
+
+export const getPushKindSettings = async (userId: string): Promise<PushKindSettings> => {
+  const stored = (await load(userId)).push;
+  const result = {} as PushKindSettings;
+  for (const kind of PUSH_KINDS) result[kind] = stored?.[kind] !== false;
+  return result;
+};
+
+export const setPushKindEnabled = async (
+  userId: string,
+  kind: PushKind,
+  enabled: boolean
+): Promise<void> => {
+  await dbRef(userPath(userId, 'notificationSettings', 'push', kind)).set(enabled);
   invalidate(userId);
 };
 
