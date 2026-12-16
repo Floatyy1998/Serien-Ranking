@@ -69,6 +69,7 @@ import {
 import {
   CatchUpPreview,
   CountdownMoviesPreview,
+  RecentStartsPreview,
   RatingsYearFilterPreview,
   DropOffPreview,
   FriendAddCardPreview,
@@ -541,6 +542,7 @@ const VIEWS: { id: string; label: string; render: () => React.ReactNode }[] = [
   },
   { id: 'catchup', label: 'Aufhol-Plan', render: () => <CatchUpPreview /> },
   { id: 'countdown-movies', label: 'Film-Countdown', render: () => <CountdownMoviesPreview /> },
+  { id: 'recent-starts', label: 'Gerade gestartet', render: () => <RecentStartsPreview /> },
   { id: 'dropoff', label: 'Aussteiger-Radar', render: () => <DropOffPreview /> },
   { id: 'unhide', label: 'Wieder einblenden', render: () => <UnhideProviderPreview /> },
   { id: 'friendadd', label: 'Freundesprofil-Karten', render: () => <FriendAddCardPreview /> },

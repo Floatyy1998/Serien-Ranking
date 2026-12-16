@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useMovieList } from '../../contexts/MovieListContext';
+import { RECENT_START_DAYS } from '../../lib/episode/constants';
 import {
   buildMovieCountdowns,
+  buildRecentMovieStarts,
   daysUntilDay,
   isReleaseCandidate,
   sortReleaseCandidates,
@@ -30,22 +32,20 @@ export function useMovieCountdowns() {
     ensureMovieReleases(lookupIds);
   }, [lookupIds]);
 
-  const { countdowns, resolving } = useMemo(() => {
+  const { countdowns, recent, resolving } = useMemo(() => {
     const today = startOfDay();
     const asked = new Set(lookupIds);
-    const upcoming = (movieId: number) =>
-      (daysUntilDay(releases.release(movieId)?.date, today) ?? -1) >= 0;
+    const known = (movieId: number) =>
+      (daysUntilDay(releases.release(movieId)?.date, today) ?? -Infinity) >= -RECENT_START_DAYS;
+    const candidates = movieList.filter((movie) => asked.has(movie.id) || known(movie.id));
     return {
-      countdowns: buildMovieCountdowns(
-        movieList.filter((movie) => asked.has(movie.id) || upcoming(movie.id)),
-        releases.release,
-        today
-      ),
+      countdowns: buildMovieCountdowns(candidates, releases.release, today),
+      recent: buildRecentMovieStarts(candidates, releases.release, today, RECENT_START_DAYS),
       resolving: lookupIds.some((movieId) => !releases.settled(movieId)),
     };
   }, [movieList, lookupIds, releases]);
 
   const loading = countdowns.length === 0 && ((listLoading && movieList.length === 0) || resolving);
 
-  return { countdowns, loading };
+  return { countdowns, recent, loading };
 }

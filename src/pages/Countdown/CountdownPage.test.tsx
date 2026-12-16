@@ -48,11 +48,13 @@ vi.mock('../../contexts/ThemeContext', () => {
 });
 
 const navigate = vi.hoisted(() => vi.fn());
-vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
+const route = vi.hoisted(() => ({ search: '', key: 'a' }));
+vi.mock('react-router-dom', () => ({ useNavigate: () => navigate, useLocation: () => route }));
 
 const data = vi.hoisted(() => ({
   seriesCountdowns: [] as SeriesCountdown[],
   movieCountdowns: [] as MovieCountdown[],
+  recent: [] as CountdownItem[],
   loading: false,
 }));
 vi.mock('../../hooks/watch/useCountdowns', async (importOriginal) => ({
@@ -129,7 +131,10 @@ afterEach(() => {
   cleanup();
   data.seriesCountdowns = [];
   data.movieCountdowns = [];
+  data.recent = [];
   data.loading = false;
+  route.search = '';
+  route.key = 'a';
   navigate.mockClear();
 });
 
@@ -174,6 +179,38 @@ describe('CountdownPage', () => {
     render(<CountdownPage />);
     expect(screen.getByTestId('hero')).toHaveTextContent('Film');
     expect(screen.getByTestId('list-item')).toHaveTextContent('Serie');
+  });
+
+  it('zeigt gerade gestartete Titel auch ohne kommende Starts', () => {
+    data.recent = [item(3, 'Frisch', -2)];
+    render(<CountdownPage />);
+    expect(screen.queryByText('Keine kommenden Starts')).toBeNull();
+    expect(screen.getByTestId('tab-recent')).toHaveTextContent('Gerade gestartet (1)');
+    fireEvent.click(screen.getByTestId('list-item'));
+    expect(navigate).toHaveBeenCalledWith('/series/3');
+  });
+
+  it('führt gerade gestartete Titel in einem eigenen Reiter', () => {
+    data.seriesCountdowns = [item(1, 'Serie', 2)];
+    data.recent = [item(3, 'Neue Serie', -1), movie(4, 'Neuer Film', -3)];
+    render(<CountdownPage />);
+    expect(screen.getByTestId('hero')).toHaveTextContent('Serie');
+    expect(screen.queryByText('Neue Serie')).toBeNull();
+    fireEvent.click(screen.getByTestId('tab-recent'));
+    expect(screen.queryByTestId('hero')).toBeNull();
+    expect(screen.getAllByTestId('list-item').map((el) => el.textContent)).toEqual([
+      'Neue Serie',
+      'Neuer Film',
+    ]);
+  });
+
+  it('öffnet mit ?tab=recent direkt den Reiter „Gerade gestartet“', () => {
+    data.seriesCountdowns = [item(1, 'Serie', 2)];
+    data.recent = [item(3, 'Neue Serie', -1)];
+    route.search = '?tab=recent';
+    render(<CountdownPage />);
+    expect(screen.queryByTestId('hero')).toBeNull();
+    expect(screen.getByTestId('list-item')).toHaveTextContent('Neue Serie');
   });
 
   it('zeigt den Filter nur, wenn es Serien und Filme gibt', () => {

@@ -34,6 +34,10 @@
     grid-column: 1 / -1;
   }
 
+  /* Liste ohne Hero (Reiter „Gerade gestartet“): alle Karten gleich breit. */
+  .cd-list--flat > :first-child {
+    grid-column: auto;
+  }
   .cd-hero {
     min-height: 240px;
   }

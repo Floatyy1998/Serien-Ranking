@@ -97,7 +97,7 @@ vi.mock('../../hooks/discover/useSeasonalRecommendations', () => ({
   }),
 }));
 vi.mock('../../hooks/watch/useCountdowns', () => ({
-  useCountdowns: () => ({ countdowns: [] }),
+  useCountdowns: () => ({ countdowns: [], recent: [] }),
 }));
 vi.mock('../../hooks/watch/useUnsubscribedNewSeasons', () => ({
   useUnsubscribedNewSeasons: () => ({ entries: [], dismiss: vi.fn() }),

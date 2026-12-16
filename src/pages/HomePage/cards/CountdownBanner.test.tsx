@@ -51,6 +51,36 @@ describe('CountdownBanner', () => {
     expect(screen.getByText('Heute')).toBeInTheDocument();
   });
 
+  it('zeigt einen gestarteten Titel als „Gerade gestartet“', () => {
+    render(
+      <CountdownBanner
+        countdown={{ ...baseCountdown, daysUntil: -3 }}
+        totalCount={2}
+        navigate={vi.fn()}
+      />
+    );
+    expect(screen.getByText('Gerade gestartet')).toBeInTheDocument();
+    expect(screen.queryByText('Countdown')).toBeNull();
+    expect(screen.getByText(/seit 3 Tagen/)).toBeInTheDocument();
+    expect(screen.getByText('Tage her')).toBeInTheDocument();
+    expect(screen.getByText('+1')).toBeInTheDocument();
+  });
+
+  it('zeigt „Gestern“ bei einem Start vor einem Tag und öffnet den Reiter', () => {
+    const navigate = vi.fn();
+    render(
+      <CountdownBanner
+        countdown={{ ...baseCountdown, daysUntil: -1 }}
+        totalCount={1}
+        navigate={navigate}
+      />
+    );
+    expect(screen.getByText('Gestern')).toBeInTheDocument();
+    expect(screen.getByText(/seit gestern/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Gerade gestartet'));
+    expect(navigate).toHaveBeenCalledWith('/countdowns?tab=recent');
+  });
+
   it('shows a +N badge when totalCount is greater than 1', () => {
     render(<CountdownBanner countdown={baseCountdown} totalCount={3} navigate={vi.fn()} />);
     expect(screen.getByText('+2')).toBeInTheDocument();

@@ -93,7 +93,7 @@ export const HomePage: React.FC = () => {
     clearAnimeMangaHandoffs,
   } = useSeriesList();
   const { currentTheme } = useTheme();
-  const { countdowns } = useCountdowns();
+  const { countdowns, recent: recentStarts } = useCountdowns();
   const proactiveRecaps = useProactiveRecaps();
   const config = useHomeConfig(user?.uid ?? '');
   const petEnabled = usePetEnabled();
@@ -236,12 +236,24 @@ export const HomePage: React.FC = () => {
         );
 
       case 'countdown':
-        if (countdowns.length === 0) return null;
+        // Ein Banner: der nächste Start; ist nichts angekündigt, der zuletzt gestartete Titel.
+        // Alle gerade gestarteten stehen auf der Countdown-Seite im Reiter „Gerade gestartet“.
+        if (countdowns.length > 0) {
+          return (
+            <CountdownBanner
+              key="countdown"
+              countdown={countdowns[0]}
+              totalCount={countdowns.length}
+              navigate={navigate}
+            />
+          );
+        }
+        if (recentStarts.length === 0) return null;
         return (
           <CountdownBanner
             key="countdown"
-            countdown={countdowns[0]}
-            totalCount={countdowns.length}
+            countdown={recentStarts[0]}
+            totalCount={recentStarts.length}
             navigate={navigate}
           />
         );

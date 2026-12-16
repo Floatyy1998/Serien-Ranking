@@ -108,7 +108,21 @@ describe('useMovieCountdowns', () => {
     const { result } = renderHook(() => useMovieCountdowns());
     await settle();
     expect(tmdbFetch).not.toHaveBeenCalled();
-    expect(result.current).toEqual({ countdowns: [], loading: false });
+    expect(result.current).toEqual({ countdowns: [], recent: [], loading: false });
+  });
+
+  it('führt einen gerade angelaufenen Film eine Woche lang unter „Gerade gestartet“', async () => {
+    catalogFetch.mockResolvedValue({ 30: '2026-11-15|', 31: '2026-11-05|' });
+    ctx.movieList = [
+      movie({ id: 30, title: 'Frisch', release_date: '2026-11-15', status: 'Released' }),
+      movie({ id: 31, title: 'Zu alt', release_date: '2026-11-05', status: 'Released' }),
+      movie({ id: 32, title: 'Gesehen', release_date: '2026-11-15', watched: true }),
+    ];
+    const { result } = renderHook(() => useMovieCountdowns());
+    await settle();
+
+    expect(result.current.countdowns).toEqual([]);
+    expect(result.current.recent).toMatchObject([{ movieId: 30, daysUntil: -4 }]);
   });
 
   it('meldet loading, solange die Filmliste noch lädt', () => {
@@ -121,6 +135,6 @@ describe('useMovieCountdowns', () => {
     ctx.movieList = [movie({ id: 11, release_date: '2026-05-20', status: 'Released' })];
     const { result } = renderHook(() => useMovieCountdowns());
     await settle();
-    expect(result.current).toEqual({ countdowns: [], loading: false });
+    expect(result.current).toEqual({ countdowns: [], recent: [], loading: false });
   });
 });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CalendarMonth } from '@mui/icons-material';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -24,28 +24,58 @@ import { CountdownHeroCard } from './CountdownHeroCard';
 import { CountdownListItem } from './CountdownListItem';
 import './CountdownPage.css';
 
-type CountdownFilter = 'all' | 'series' | 'movies';
+type CountdownFilter = 'all' | 'series' | 'movies' | 'recent';
+
+const filterFromSearch = (search: string): CountdownFilter =>
+  new URLSearchParams(search).get('tab') === 'recent' ? 'recent' : 'all';
 
 export const CountdownPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentTheme } = useTheme();
-  const { countdowns, seriesCountdowns, movieCountdowns, loading } = useCountdowns();
+  const { countdowns, recent, seriesCountdowns, movieCountdowns, loading } = useCountdowns();
   const catchUpPlans = useCatchUpPlans(seriesCountdowns);
-  const [filter, setFilter] = useState<CountdownFilter>('all');
+  const [filter, setFilter] = useState<CountdownFilter>(() => filterFromSearch(location.search));
+
+  // Die Seite bleibt gemountet (Keep-Alive): jeder neue Aufruf, etwa vom Banner
+  // „Gerade gestartet“ mit ?tab=recent, wählt den Reiter neu.
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (seenKey !== location.key) {
+    setSeenKey(location.key);
+    setFilter(filterFromSearch(location.search));
+  }
 
   const mixed = seriesCountdowns.length > 0 && movieCountdowns.length > 0;
-  const activeFilter = mixed ? filter : 'all';
+  const hasRecent = recent.length > 0;
+  let activeFilter: CountdownFilter = filter;
+  if (activeFilter === 'recent' && !hasRecent) activeFilter = 'all';
+  if ((activeFilter === 'series' || activeFilter === 'movies') && !mixed) activeFilter = 'all';
+  if (activeFilter === 'all' && countdowns.length === 0 && hasRecent) activeFilter = 'recent';
+
   const visible: CountdownItem[] =
     activeFilter === 'series'
       ? seriesCountdowns
       : activeFilter === 'movies'
         ? movieCountdowns
-        : countdowns;
+        : activeFilter === 'all'
+          ? countdowns
+          : [];
 
   const hero = visible[0];
   const rest = visible.slice(1);
   const planFor = (item: CountdownItem) =>
     isMovieCountdown(item) ? undefined : catchUpPlans.get(item.seriesId);
+
+  const tabs = [
+    { id: 'all', label: t('Alle'), count: countdowns.length },
+    ...(mixed
+      ? [
+          { id: 'series', label: t('Serien'), count: seriesCountdowns.length },
+          { id: 'movies', label: t('Filme'), count: movieCountdowns.length },
+        ]
+      : []),
+    ...(hasRecent ? [{ id: 'recent', label: t('Gerade gestartet'), count: recent.length }] : []),
+  ];
 
   return (
     <PageLayout
@@ -67,7 +97,7 @@ export const CountdownPage: React.FC = () => {
           </div>
         )}
 
-        {!loading && countdowns.length === 0 && (
+        {!loading && countdowns.length === 0 && !hasRecent && (
           <EmptyState
             icon={<CalendarMonth style={{ fontSize: 48 }} />}
             title={t('Keine kommenden Starts')}
@@ -78,17 +108,35 @@ export const CountdownPage: React.FC = () => {
           />
         )}
 
-        {!loading && mixed && (
+        {!loading && tabs.length > 1 && (
           <TabSwitcher
             className="cd-tabs"
-            tabs={[
-              { id: 'all', label: t('Alle'), count: countdowns.length },
-              { id: 'series', label: t('Serien'), count: seriesCountdowns.length },
-              { id: 'movies', label: t('Filme'), count: movieCountdowns.length },
-            ]}
+            tabs={tabs}
             activeTab={activeFilter}
             onTabChange={(id) => setFilter(id as CountdownFilter)}
           />
+        )}
+
+        {!loading && activeFilter === 'recent' && (
+          <motion.div
+            key="recent"
+            className="cd-list cd-list--flat"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+          >
+            {recent.map((item, i) => (
+              <motion.div key={countdownKey(item)} variants={staggerItem}>
+                <CountdownListItem
+                  item={item}
+                  index={i}
+                  onClick={() => {
+                    navigate(countdownPath(item));
+                  }}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
         )}
 
         {!loading && hero && (

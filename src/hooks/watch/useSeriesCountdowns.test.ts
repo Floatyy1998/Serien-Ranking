@@ -120,6 +120,58 @@ describe('useSeriesCountdowns', () => {
     expect(countdowns[0]).toMatchObject({ seriesId: 7, type: 'mid-season-return', daysUntil: 20 });
   });
 
+  it('zeigt Starts der letzten 7 Tage unter recent, solange die Folge ungesehen ist', () => {
+    const started = (id: number, date: string, o: Partial<Episode> = {}) =>
+      makeSeries({
+        id,
+        title: `S${id}`,
+        seasons: [
+          {
+            seasonNumber: 0,
+            episodes: [ep({ id: 1, airstamp: `${date}T12:00:00Z`, air_date: date, ...o })],
+          },
+        ],
+      });
+    const list = [
+      started(1, '2026-05-29'),
+      started(2, '2026-05-31'),
+      started(3, '2026-05-20'),
+      started(4, '2026-05-30', { watched: true }),
+      { ...started(5, '2026-05-30'), hidden: true } as Series,
+    ];
+    const { countdowns, recent } = run(list);
+    expect(countdowns).toEqual([]);
+    expect(recent.map((c) => [c.seriesId, c.daysUntil])).toEqual([
+      [2, -1],
+      [1, -3],
+    ]);
+  });
+
+  it('nimmt eine Rückkehr nach der Pause in recent auf', () => {
+    const list = [
+      makeSeries({
+        id: 8,
+        seasons: [
+          {
+            seasonNumber: 1,
+            episodes: [
+              ep({
+                id: 1,
+                airstamp: '2026-03-01T12:00:00Z',
+                air_date: '2026-03-01',
+                watched: true,
+              }),
+              ep({ id: 2, airstamp: '2026-05-28T12:00:00Z', air_date: '2026-05-28' }),
+            ],
+          },
+        ],
+      }),
+    ];
+    expect(run(list).recent).toMatchObject([
+      { seriesId: 8, type: 'mid-season-return', daysUntil: -4, seasonNumber: 2 },
+    ]);
+  });
+
   it('sortiert nach daysUntil aufsteigend', () => {
     const list = [
       makeSeries({

@@ -4,6 +4,9 @@
  */
 export const SEASON_BREAK_GAP_DAYS = 28;
 
+/** Wie viele Tage ein Start nach dem Countdown noch als „Gerade gestartet“ zu sehen bleibt. */
+export const RECENT_START_DAYS = 7;
+
 /** ms in a day */
 export const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 

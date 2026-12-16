@@ -241,6 +241,42 @@ export const CatchUpPreview = () => (
   </div>
 );
 
+const recentStarts = [
+  { ...countdown(11, 'Stranger Things', -1), seasonNumber: 5 },
+  movieCountdown(12, 'Avengers: Doomsday', -2, 'cinema'),
+  { ...countdown(13, 'One Punch Man', -4), type: 'mid-season-return' as const },
+  movieCountdown(14, 'Knives Out 4', -6, 'digital'),
+];
+
+/** „Gerade gestartet“: zweites Banner auf der Startseite und Abschnitt der Countdown-Seite. */
+export const RecentStartsPreview = () => (
+  <div style={{ padding: '16px 0' }}>
+    <div style={{ padding: '0 20px' }}>
+      <Case label="Startseite, wenn kein Start angekündigt ist">{null}</Case>
+    </div>
+    <CountdownBanner countdown={recentStarts[0]} totalCount={recentStarts.length} navigate={noop} />
+    <div style={{ padding: '24px 20px 0' }}>
+      <Case label="Countdown-Seite (/countdowns)">{null}</Case>
+      <TabSwitcher
+        className="cd-tabs"
+        tabs={[
+          { id: 'all', label: 'Alle', count: 26 },
+          { id: 'series', label: 'Serien', count: 22 },
+          { id: 'movies', label: 'Filme', count: 4 },
+          { id: 'recent', label: 'Gerade gestartet', count: recentStarts.length },
+        ]}
+        activeTab="recent"
+        onTabChange={noop}
+      />
+      <div className="cd-list cd-list--flat">
+        {recentStarts.map((item, i) => (
+          <CountdownListItem key={i} item={item} index={i} onClick={noop} />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
 /** Film-Countdowns: Startseiten-Banner, Filter und gemischte Liste. */
 export const CountdownMoviesPreview = () => (
   <div style={{ padding: '16px 0' }}>

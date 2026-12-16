@@ -99,10 +99,11 @@ export function sortReleaseCandidates(movies: Movie[]): Movie[] {
   );
 }
 
-export function buildMovieCountdowns(
+function collectMovieStarts(
   movies: Movie[],
   lookup: (movieId: number) => RegionalRelease | null | undefined,
-  today: Date
+  today: Date,
+  inWindow: (daysUntil: number) => boolean
 ): MovieCountdown[] {
   const results: MovieCountdown[] = [];
   for (const movie of movies) {
@@ -110,7 +111,7 @@ export function buildMovieCountdowns(
     const regional = lookup(movie.id);
     const nextDate = regional?.date || movie.release_date || '';
     const daysUntil = daysUntilDay(nextDate, today);
-    if (daysUntil === null || daysUntil < 0) continue;
+    if (daysUntil === null || !inWindow(daysUntil)) continue;
     results.push({
       type: 'movie-release',
       movieId: movie.id,
@@ -121,7 +122,29 @@ export function buildMovieCountdowns(
       release: regional?.kind ?? 'unknown',
     });
   }
-  return results.sort((a, b) => a.daysUntil - b.daysUntil);
+  return results;
+}
+
+export function buildMovieCountdowns(
+  movies: Movie[],
+  lookup: (movieId: number) => RegionalRelease | null | undefined,
+  today: Date
+): MovieCountdown[] {
+  return collectMovieStarts(movies, lookup, today, (days) => days >= 0).sort(
+    (a, b) => a.daysUntil - b.daysUntil
+  );
+}
+
+/** Ungesehene Filme, die in den letzten `windowDays` Tagen gestartet sind — neueste zuerst. */
+export function buildRecentMovieStarts(
+  movies: Movie[],
+  lookup: (movieId: number) => RegionalRelease | null | undefined,
+  today: Date,
+  windowDays: number
+): MovieCountdown[] {
+  return collectMovieStarts(movies, lookup, today, (days) => days < 0 && days >= -windowDays).sort(
+    (a, b) => b.daysUntil - a.daysUntil
+  );
 }
 
 export function movieReleaseLabel(release: MovieCountdown['release']): string {

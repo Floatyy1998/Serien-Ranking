@@ -1,8 +1,10 @@
 import CalendarMonth from '@mui/icons-material/CalendarMonth';
+import NewReleases from '@mui/icons-material/NewReleases';
 import { motion } from 'framer-motion';
 import { memo } from 'react';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { useDeviceType } from '../../../hooks/platform/useDeviceType';
+import { startedAgoText } from '../../../hooks/watch/useCountdowns';
 import { movieReleaseLabel, type MovieCountdown } from '../../../lib/watch/movieCountdown';
 import { t } from '../../../services/i18n';
 
@@ -26,35 +28,44 @@ function CountdownBannerImpl({ countdown, totalCount, navigate }: CountdownBanne
   const { currentTheme: _ct } = useTheme();
   const { isDesktop } = useDeviceType();
   const countdownColor = _ct.accent;
-  const daysText =
-    countdown.daysUntil === 0
+  // daysUntil < 0: der Titel ist schon gestartet (Banner „Gerade gestartet“).
+  const started = countdown.daysUntil < 0;
+  const daysAgo = -countdown.daysUntil;
+  const daysText = started
+    ? startedAgoText(countdown.daysUntil)
+    : countdown.daysUntil === 0
       ? t('Heute!')
       : countdown.daysUntil === 1
         ? t('Morgen')
         : t('in {n} Tagen', { n: countdown.daysUntil });
+  const heading = started ? t('Gerade gestartet') : t('Countdown');
+  const HeadingIcon = started ? NewReleases : CalendarMonth;
+  const target = started ? '/countdowns?tab=recent' : '/countdowns';
 
   const label = countdown.release
     ? movieReleaseLabel(countdown.release)
     : t('Staffel {n}', { n: countdown.seasonNumber ?? 1 });
-  const ariaLabel = countdown.release
-    ? t('Countdown: {title}, {label} {days}', { title: countdown.title, label, days: daysText })
-    : t('Countdown: {title}, Staffel {season} {days}', {
-        title: countdown.title,
-        season: countdown.seasonNumber ?? 1,
-        days: daysText,
-      });
+  const ariaLabel = started
+    ? `${heading}: ${countdown.title}, ${label}, ${daysText}`
+    : countdown.release
+      ? t('Countdown: {title}, {label} {days}', { title: countdown.title, label, days: daysText })
+      : t('Countdown: {title}, Staffel {season} {days}', {
+          title: countdown.title,
+          season: countdown.seasonNumber ?? 1,
+          days: daysText,
+        });
 
   return (
     <motion.div
       whileTap={{ opacity: 0.7 }}
-      onClick={() => navigate('/countdowns')}
+      onClick={() => navigate(target)}
       role="button"
       tabIndex={0}
       aria-label={ariaLabel}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          navigate('/countdowns');
+          navigate(target);
         }
       }}
       className="countdown-banner"
@@ -117,7 +128,7 @@ function CountdownBannerImpl({ countdown, totalCount, navigate }: CountdownBanne
       )}
       <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-          <CalendarMonth style={{ fontSize: isDesktop ? '18px' : '16px', color: countdownColor }} />
+          <HeadingIcon style={{ fontSize: isDesktop ? '18px' : '16px', color: countdownColor }} />
           <span
             style={{
               fontSize: '12px',
@@ -128,7 +139,7 @@ function CountdownBannerImpl({ countdown, totalCount, navigate }: CountdownBanne
               letterSpacing: '0.5px',
             }}
           >
-            {t('Countdown')}
+            {heading}
           </span>
           {totalCount > 1 && (
             <span
@@ -184,7 +195,7 @@ function CountdownBannerImpl({ countdown, totalCount, navigate }: CountdownBanne
           flexShrink: 0,
         }}
       >
-        {countdown.daysUntil === 0 ? (
+        {countdown.daysUntil === 0 || countdown.daysUntil === -1 ? (
           <span
             style={{
               fontSize: '11px',
@@ -195,7 +206,7 @@ function CountdownBannerImpl({ countdown, totalCount, navigate }: CountdownBanne
               letterSpacing: '0.5px',
             }}
           >
-            {t('Heute')}
+            {countdown.daysUntil === 0 ? t('Heute') : t('Gestern')}
           </span>
         ) : (
           <>
@@ -207,7 +218,7 @@ function CountdownBannerImpl({ countdown, totalCount, navigate }: CountdownBanne
                 lineHeight: 1,
               }}
             >
-              {countdown.daysUntil}
+              {started ? daysAgo : countdown.daysUntil}
             </span>
             <span
               style={{
@@ -217,7 +228,7 @@ function CountdownBannerImpl({ countdown, totalCount, navigate }: CountdownBanne
                 textTransform: 'uppercase',
               }}
             >
-              {countdown.daysUntil === 1 ? t('Tag') : t('Tage')}
+              {started ? t('Tage her') : countdown.daysUntil === 1 ? t('Tag') : t('Tage')}
             </span>
           </>
         )}

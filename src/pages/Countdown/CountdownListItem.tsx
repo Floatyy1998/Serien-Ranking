@@ -1,8 +1,13 @@
 import { motion } from 'framer-motion';
 import { CalendarMonth, MovieOutlined } from '@mui/icons-material';
 import { useTheme } from '../../contexts/ThemeContext';
-import { isMovieCountdown, type CountdownItem } from '../../hooks/watch/useCountdowns';
-import { movieReleaseLabel, parseLocalDay } from '../../lib/watch/movieCountdown';
+import {
+  countdownMetaLabel,
+  isMovieCountdown,
+  startedAgoText,
+  type CountdownItem,
+} from '../../hooks/watch/useCountdowns';
+import { parseLocalDay } from '../../lib/watch/movieCountdown';
 import { tapScaleSmall } from '../../lib/motion';
 import { formatSeasonDate } from '../../lib/date';
 import { t } from '../../services/i18n';
@@ -20,6 +25,7 @@ interface CountdownListItemProps {
 const countdownDate = (nextDate: string): Date | string => parseLocalDay(nextDate) ?? nextDate;
 
 function countdownText(daysUntil: number): string {
+  if (daysUntil < 0) return startedAgoText(daysUntil);
   if (daysUntil === 0) return t('startet heute');
   if (daysUntil === 1) return t('in 1 Tag');
   return t('in {n} Tagen', { n: daysUntil });
@@ -34,11 +40,8 @@ export const CountdownListItem: React.FC<CountdownListItemProps> = ({
   const { currentTheme } = useTheme();
 
   const isMovie = isMovieCountdown(item);
-  const metaLabel = isMovie
-    ? movieReleaseLabel(item.release)
-    : item.type === 'mid-season-return'
-      ? t('Rückkehr')
-      : t('Staffel {n}', { n: item.seasonNumber });
+  const metaLabel = countdownMetaLabel(item);
+  const started = item.daysUntil < 0;
   const spokenLabel = isMovie ? `${t('Film')}, ${metaLabel}` : metaLabel;
   const PlaceholderIcon = isMovie ? MovieOutlined : CalendarMonth;
 
@@ -93,10 +96,19 @@ export const CountdownListItem: React.FC<CountdownListItemProps> = ({
 
       {/* Day count */}
       <div className="cd-item-days">
-        {item.daysUntil === 0 ? (
+        {item.daysUntil === 0 || item.daysUntil === -1 ? (
           <span className="cd-item-days-today" style={{ color: currentTheme.accent }}>
-            {t('Heute')}
+            {item.daysUntil === 0 ? t('Heute') : t('Gestern')}
           </span>
+        ) : started ? (
+          <>
+            <span className="cd-item-days-number" style={{ color: currentTheme.accent }}>
+              {-item.daysUntil}
+            </span>
+            <span className="cd-item-days-label" style={{ color: currentTheme.text.muted }}>
+              {t('Tage her')}
+            </span>
+          </>
         ) : (
           <>
             <span className="cd-item-days-number" style={{ color: currentTheme.accent }}>

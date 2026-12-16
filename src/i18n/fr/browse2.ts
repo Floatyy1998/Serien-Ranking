@@ -124,6 +124,10 @@ const dict: Record<string, string> = {
   'Sobald Serien in deiner Liste neue Staffeln ankündigen oder Filme einen Starttermin haben, siehst du sie hier':
     'Dès que des séries de ta liste annoncent de nouvelles saisons ou que des films ont une date de sortie, ils apparaîtront ici',
   'startet heute': "commence aujourd'hui",
+  'Gerade gestartet': 'Tout juste sorti',
+  'seit gestern': 'depuis hier',
+  'seit {n} Tagen': 'il y a {n} jours',
+  'Tage her': 'jours passés',
   'in 1 Tag': 'dans 1 jour',
   'in {n} Tagen': 'dans {n} jours',
   'Staffel {n}': 'Saison {n}',
