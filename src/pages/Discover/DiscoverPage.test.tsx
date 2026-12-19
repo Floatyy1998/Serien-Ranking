@@ -141,10 +141,10 @@ vi.mock('../../components/ui/overlay/QuickRatingSheet', () => ({
 }));
 
 vi.mock('../../components/ui', () => ({
-  BackButton: () => <button>back</button>,
   Dialog: () => null,
   GradientText: ({ children }: { children?: ReactNode }) => <h1>{children}</h1>,
   LoadingSpinner: () => <div>spinner</div>,
+  NavEscapeButtons: () => <button>back</button>,
   PageLayout: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   ScrollToTopButton: () => null,
   SearchInput: ({

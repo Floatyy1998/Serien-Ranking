@@ -26,10 +26,10 @@ import { DiscoverContent } from './DiscoverContent';
 import { DiscoverFilterSheet } from './sheets/DiscoverFilterSheet';
 import type { DiscoverItem, DiscoverQuickActions } from './discoverItemHelpers';
 import {
-  BackButton,
   Dialog,
   GradientText,
   LoadingSpinner,
+  NavEscapeButtons,
   PageLayout,
   PageState,
   Snackbar,
@@ -251,9 +251,7 @@ export const DiscoverPage = memo(() => {
                   minWidth: 0,
                 }}
               >
-                <span className="discover-head-back">
-                  <BackButton showHome={false} />
-                </span>
+                <NavEscapeButtons />
                 <GradientText
                   as="h1"
                   style={{
