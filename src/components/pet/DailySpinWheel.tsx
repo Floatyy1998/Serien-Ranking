@@ -41,9 +41,9 @@ const SEGMENT_COUNT = 9;
 const SEGMENT_ANGLE = 360 / SEGMENT_COUNT;
 
 const SEGMENT_COLORS = [
-  '#E040FB', // 3x XP 5 Ep (Epic Booster)
+  '#9C27B0', // 3x XP 5 Ep (Rare Booster)
   '#FFD93D', // Vorrat
-  '#FFD700', // 3x XP 10 Ep (Legendary Booster)
+  '#E040FB', // 3x XP 10 Ep (Epic Booster)
   '#FF9800', // Großer Vorrat
   '#2196F3', // Accessoire
   '#4CAF50', // 2x XP 10 Ep
@@ -54,9 +54,9 @@ const SEGMENT_COLORS = [
 
 /** MUI icon per segment */
 const SEGMENT_ICONS = [
-  <Diamond style={{ fontSize: 28, color: 'white' }} />,
+  <AutoAwesome style={{ fontSize: 28, color: 'white' }} />,
   <Cookie style={{ fontSize: 28, color: '#1a1a2e' }} />,
-  <EmojiEvents style={{ fontSize: 28, color: '#1a1a2e' }} />,
+  <Diamond style={{ fontSize: 28, color: 'white' }} />,
   <Redeem style={{ fontSize: 28, color: '#1a1a2e' }} />,
   <CardGiftcard style={{ fontSize: 28, color: 'white' }} />,
   <LocalFireDepartment style={{ fontSize: 28, color: '#1a1a2e' }} />,

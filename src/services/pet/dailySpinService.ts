@@ -62,13 +62,13 @@ export function toLocalDateString(d: Date): string {
 /** Build the 9 segments for the spin wheel — rarities are fixed per segment */
 export function buildSpinSegments(_streakDays: number): SpinReward[] {
   const segments: SpinReward[] = [
-    // 0: 3x XP 5 Episoden (Epic Booster)
+    // 0: 3x XP 5 Episoden (Rare Booster)
     {
       type: 'xp_boost',
       label: t('3x XP — 5 Episoden'),
-      icon: '💎',
-      color: '#E040FB',
-      rarity: 'epic',
+      icon: '✨',
+      color: '#9C27B0',
+      rarity: 'rare',
       xpMultiplier: 3,
       xpEpisodeCount: 5,
     },
@@ -80,13 +80,13 @@ export function buildSpinSegments(_streakDays: number): SpinReward[] {
       color: '#FFD93D',
       rarity: 'uncommon',
     },
-    // 2: 3x XP 10 Episoden (Legendary Booster)
+    // 2: 3x XP 10 Episoden (Epic Booster)
     {
       type: 'xp_boost',
       label: t('3x XP — 10 Episoden'),
-      icon: '👑',
-      color: '#FFD700',
-      rarity: 'legendary',
+      icon: '💎',
+      color: '#E040FB',
+      rarity: 'epic',
       xpMultiplier: 3,
       xpEpisodeCount: 10,
     },
@@ -146,17 +146,17 @@ export function buildSpinSegments(_streakDays: number): SpinReward[] {
 }
 
 /** Weights per segment index, scaled by streak tier.
- *  Segments: EpicBoost(3x5), Vorrat, LegendaryBoost(3x10), Großer Vorrat, Acc,
+ *  Segments: RareBoost(3x5), Vorrat, EpicBoost(3x10), Großer Vorrat, Acc,
  *            2xXP10Ep, RareAcc, EpicAcc, LegendaryAcc
  *  Higher streak = bessere Boosts, mehr Epic/Legendary */
 const STREAK_WEIGHTS: number[][] = [
-  // Tier 0 (0–6 Tage):    Booster 41% (E8/L5), XP 38%, Acc 45% — Legendary Acc 6%
+  // Tier 0 (0–6 Tage):    Booster 41% (R8/E5), XP 38%, Acc 45% — Legendary Acc 6%
   [8, 12, 5, 16, 15, 14, 14, 10, 6],
-  // Tier 1 (7–13 Tage):   Booster 45% (E9/L6), Legendary Acc 7%
+  // Tier 1 (7–13 Tage):   Booster 45% (R9/E6), Legendary Acc 7%
   [9, 10, 6, 16, 13, 14, 14, 11, 7],
-  // Tier 2 (14–29 Tage):  Booster 47% (E10/L7), Legendary Acc 8%
+  // Tier 2 (14–29 Tage):  Booster 47% (R10/E7), Legendary Acc 8%
   [10, 8, 7, 15, 12, 14, 14, 12, 8],
-  // Tier 3 (30+ Tage):    Booster 47% (E11/L9), Legendary Acc 9%
+  // Tier 3 (30+ Tage):    Booster 47% (R11/E9), Legendary Acc 9%
   [11, 6, 9, 14, 11, 13, 14, 13, 9],
 ];
 

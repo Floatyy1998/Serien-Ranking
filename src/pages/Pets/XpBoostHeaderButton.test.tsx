@@ -79,6 +79,29 @@ describe('XpBoostHeaderButton', () => {
     expect(screen.getByText('Keine Boosts vorhanden.')).toBeInTheDocument();
   });
 
+  it('sortiert Boosts nach Seltenheit und fasst gleiche zusammen', async () => {
+    const boost = (multiplier: number, episodeCount: number): XpBoostItem => ({
+      multiplier,
+      episodeCount,
+      source: 'daily_spin',
+      wonAt: 0,
+    });
+    inventory.value = [boost(2, 5), boost(3, 10), boost(2, 2), boost(2, 5)];
+    render(<XpBoostHeaderButton />);
+    fireEvent.click(screen.getByText('XP').closest('button') as HTMLButtonElement);
+    const titles = await screen.findAllByText(/x XP — \d+ Episoden/);
+    expect(titles.map((el) => el.textContent)).toEqual([
+      '3x XP — 10 Episoden',
+      '2x XP — 5 Episoden',
+      '2x XP — 2 Episoden',
+    ]);
+    expect(screen.getByText('Episch')).toBeInTheDocument();
+    expect(screen.getByText('Ungewöhnlich')).toBeInTheDocument();
+    expect(screen.getByText('Gewöhnlich')).toBeInTheDocument();
+    expect(screen.getByText('×2')).toBeInTheDocument();
+    inventory.value = [];
+  });
+
   it('öffnet die Bonus-Box als Vollbild an document.body, nicht in der Kopfzeile', async () => {
     petItems.bonusBox = 1;
     const { container } = render(<XpBoostHeaderButton />);

@@ -17,24 +17,15 @@ import { onValue } from '../../services/db/subscribeValue';
 import { MysteryBoxOverlay } from '../../components/pet/MysteryBoxOverlay';
 import { usePetItems } from '../../hooks/pet/usePetItems';
 import { PetItemsPanel, type DirectItemId } from './PetItemsPanel';
+import { RARITY_COLORS, RARITY_LABELS } from '../../types/pet.types';
+import { RARITY_INK, groupXpBoosts, xpBoostRarity } from '../../lib/pet/xpBoostRarity';
 
-/** Color based on total boost value (multiplier × episodes) */
 function getBoostColor(multiplier: number, episodes: number): string {
-  const value = multiplier * episodes;
-  if (value >= 45) return '#FFD700'; // Legendary gold
-  if (value >= 30) return '#9C27B0'; // Epic purple
-  if (value >= 20) return '#4CAF50'; // Rare green
-  if (value >= 10) return '#FF9800'; // Uncommon orange
-  return '#42A5F5'; // Common blue
+  return RARITY_COLORS[xpBoostRarity(multiplier, episodes)];
 }
 
-function getBoostLabel(multiplier: number, episodes: number): string {
-  const value = multiplier * episodes;
-  if (value >= 45) return t('Legendär');
-  if (value >= 30) return t('Episch');
-  if (value >= 20) return t('Selten');
-  if (value >= 10) return t('Ungewöhnlich');
-  return t('Gewöhnlich');
+function getBoostInk(multiplier: number, episodes: number): string {
+  return RARITY_INK[xpBoostRarity(multiplier, episodes)];
 }
 
 interface XpBoostHeaderButtonProps {
@@ -107,6 +98,7 @@ export const XpBoostHeaderButton: React.FC<XpBoostHeaderButtonProps> = ({ onUseI
     setActivating(false);
   };
 
+  const boostGroups = groupXpBoosts(inventory);
   const hasBoosts = inventory.length > 0;
   const isEmpty = !hasBoosts && !activeBoost && itemTotal === 0;
 
@@ -309,8 +301,8 @@ export const XpBoostHeaderButton: React.FC<XpBoostHeaderButtonProps> = ({ onUseI
                   margin: '10px 10px 0',
                   padding: '10px 12px',
                   borderRadius: 12,
-                  background: `linear-gradient(135deg, ${getBoostColor(activeBoost.multiplier, activeBoost.originalEpisodes)}18, ${getBoostColor(activeBoost.multiplier, activeBoost.originalEpisodes)}08)`,
-                  border: `1px solid ${getBoostColor(activeBoost.multiplier, activeBoost.originalEpisodes)}30`,
+                  background: `color-mix(in srgb, ${getBoostColor(activeBoost.multiplier, activeBoost.originalEpisodes)} 16%, ${currentTheme.background.surface})`,
+                  border: `1px solid ${getBoostColor(activeBoost.multiplier, activeBoost.originalEpisodes)}`,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
@@ -323,14 +315,19 @@ export const XpBoostHeaderButton: React.FC<XpBoostHeaderButtonProps> = ({ onUseI
                     width: 32,
                     height: 32,
                     borderRadius: 10,
-                    background: `linear-gradient(135deg, ${getBoostColor(activeBoost.multiplier, activeBoost.originalEpisodes)}, ${getBoostColor(activeBoost.multiplier, activeBoost.originalEpisodes)}aa)`,
+                    background: getBoostColor(activeBoost.multiplier, activeBoost.originalEpisodes),
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
                   }}
                 >
-                  <Bolt style={{ fontSize: 18, color: '#1a1a2e' }} />
+                  <Bolt
+                    style={{
+                      fontSize: 18,
+                      color: getBoostInk(activeBoost.multiplier, activeBoost.originalEpisodes),
+                    }}
+                  />
                 </motion.div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div
@@ -376,65 +373,105 @@ export const XpBoostHeaderButton: React.FC<XpBoostHeaderButtonProps> = ({ onUseI
                 </div>
               )}
 
-              {inventory.length > 0 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {inventory.map((boost, i) => {
-                    const color = getBoostColor(boost.multiplier, boost.episodeCount);
-                    const label = getBoostLabel(boost.multiplier, boost.episodeCount);
+              {inventory.length > 0 && activeBoost && (
+                <div
+                  style={{
+                    padding: '0 2px 8px',
+                    fontSize: 11,
+                    color: currentTheme.text.muted,
+                  }}
+                >
+                  {t('Der nächste Boost lässt sich einlösen, sobald der aktive aufgebraucht ist.')}
+                </div>
+              )}
+
+              {boostGroups.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {boostGroups.map((group) => {
+                    const color = RARITY_COLORS[group.rarity];
+                    const ink = RARITY_INK[group.rarity];
                     const disabled = !!activeBoost || activating;
+                    const count = group.indices.length;
 
                     return (
                       <motion.button
-                        key={i}
+                        key={group.key}
                         whileTap={disabled ? {} : { opacity: 0.7 }}
-                        onClick={() => !disabled && handleActivate(i)}
+                        onClick={() => !disabled && handleActivate(group.indices[0])}
+                        aria-disabled={disabled}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           gap: 10,
-                          padding: '8px 10px',
+                          padding: '8px 10px 8px 8px',
                           borderRadius: 10,
-                          border: `1px solid ${currentTheme.border.default}`,
-                          background: currentTheme.background.surface,
+                          border: `1px solid color-mix(in srgb, ${color} 55%, ${currentTheme.background.surface})`,
+                          borderLeft: `4px solid ${color}`,
+                          background: `color-mix(in srgb, ${color} 14%, ${currentTheme.background.surface})`,
                           cursor: disabled ? 'default' : 'pointer',
-                          opacity: disabled ? 0.5 : 1,
-                          transition: 'opacity 0.2s',
                           width: '100%',
                           textAlign: 'left',
                         }}
                       >
-                        {/* Color dot */}
                         <div
                           style={{
-                            width: 28,
-                            height: 28,
+                            width: 30,
+                            height: 30,
                             borderRadius: 8,
-                            background: `linear-gradient(135deg, ${color}, ${color}aa)`,
+                            background: color,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             flexShrink: 0,
                           }}
                         >
-                          <Bolt style={{ fontSize: 15, color: '#1a1a2e' }} />
+                          <Bolt style={{ fontSize: 17, color: ink }} />
                         </div>
 
-                        {/* Info */}
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div
                             style={{
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: 700,
                               color: currentTheme.text.primary,
                             }}
                           >
-                            {boost.multiplier}x XP — {boost.episodeCount} Ep
+                            {t('{x}x XP — {n} Episoden', {
+                              x: group.multiplier,
+                              n: group.episodeCount,
+                            })}
                           </div>
-                          <div style={{ fontSize: 10, fontWeight: 600, color }}>{label}</div>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              marginTop: 3,
+                              padding: '1px 6px',
+                              borderRadius: 4,
+                              background: color,
+                              color: ink,
+                              fontSize: 10,
+                              fontWeight: 800,
+                              letterSpacing: '0.04em',
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            {t(RARITY_LABELS[group.rarity])}
+                          </span>
                         </div>
 
-                        {/* Activate hint */}
-                        {!disabled && <PlayArrow style={{ fontSize: 16, color }} />}
+                        {count > 1 && (
+                          <span
+                            style={{
+                              fontSize: 13,
+                              fontWeight: 800,
+                              color: currentTheme.text.primary,
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
+                          >
+                            ×{count}
+                          </span>
+                        )}
+                        {!disabled && <PlayArrow style={{ fontSize: 18, color }} />}
                       </motion.button>
                     );
                   })}

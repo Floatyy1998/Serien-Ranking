@@ -118,11 +118,11 @@ describe('buildSpinSegments', () => {
     expect(segs).toHaveLength(9);
     expect(segs[0]).toMatchObject({
       type: 'xp_boost',
-      rarity: 'epic',
+      rarity: 'rare',
       xpMultiplier: 3,
       xpEpisodeCount: 5,
     });
-    expect(segs[2]).toMatchObject({ type: 'xp_boost', rarity: 'legendary', xpEpisodeCount: 10 });
+    expect(segs[2]).toMatchObject({ type: 'xp_boost', rarity: 'epic', xpEpisodeCount: 10 });
     expect(segs[4]).toMatchObject({ type: 'accessory', rarity: 'common' });
     expect(segs[8]).toMatchObject({ type: 'accessory', rarity: 'legendary' });
   });

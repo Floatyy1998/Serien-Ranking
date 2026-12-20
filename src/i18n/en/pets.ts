@@ -80,6 +80,8 @@ const dict: Record<string, string> = {
   'Noch 1 Episode': '1 episode left',
   'Noch {n} Episoden': '{n} episodes left',
   'Keine Boosts vorhanden.': 'No boosts yet.',
+  'Der nächste Boost lässt sich einlösen, sobald der aktive aufgebraucht ist.':
+    'Your next boost can be used once the active one runs out.',
   "Boosts gibt's beim Daily Spin & in Mystery Boxen!":
     'Grab boosts from the Daily Spin & Mystery Boxes!',
   '3x XP — 5 Episoden': '3x XP — 5 episodes',
