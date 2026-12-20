@@ -3,6 +3,7 @@ import { PetItemsPanel } from '../Pets/PetItemsPanel';
 import { PetReviveConfirm } from '../Pets/PetReviveConfirm';
 import { StreakShieldDialog } from '../HomePage/sheets/StreakShieldDialog';
 import { makeDevPet } from './devPets';
+import { XpBoostList } from '../Pets/XpBoostList';
 
 /** Vorrats-Liste mit allen sieben Verbrauchsgütern, daneben der leere Zustand. */
 export const PetItemsPreview = () => {
@@ -71,3 +72,47 @@ export const StreakPassPreview = () => (
     onActivate={() => {}}
   />
 );
+
+const boosts = (list: [number, number, number][]) =>
+  list.flatMap(([multiplier, episodeCount, n]) =>
+    Array.from({ length: n }, () => ({ multiplier, episodeCount }))
+  );
+
+/** XP-Boost-Menü: volle Liste, laufender Boost, leer. */
+export const XpBoostListPreview = () => {
+  const { currentTheme } = useTheme();
+  const card = {
+    width: 260,
+    borderRadius: 16,
+    background: currentTheme.background.card,
+    border: `1px solid ${currentTheme.border.default}`,
+    overflow: 'hidden',
+  } as const;
+  const inv = boosts([
+    [2, 5, 4],
+    [3, 10, 21],
+    [2, 2, 3],
+    [3, 5, 10],
+    [2, 10, 2],
+    [3, 15, 1],
+  ]);
+  return (
+    <div
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16, alignItems: 'flex-start' }}
+    >
+      <div style={card}>
+        <XpBoostList inventory={inv} activeBoost={null} onActivate={() => {}} />
+      </div>
+      <div style={card}>
+        <XpBoostList
+          inventory={inv.slice(0, 8)}
+          activeBoost={{ multiplier: 3, remainingEpisodes: 7, originalEpisodes: 10 }}
+          onActivate={() => {}}
+        />
+      </div>
+      <div style={card}>
+        <XpBoostList inventory={[]} activeBoost={null} onActivate={() => {}} />
+      </div>
+    </div>
+  );
+};

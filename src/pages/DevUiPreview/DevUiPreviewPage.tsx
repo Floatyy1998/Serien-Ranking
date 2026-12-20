@@ -41,7 +41,12 @@ import {
   PetCreationPreview,
   PetsPagePreview,
 } from './PetsPagePreview';
-import { PetItemsPreview, PetReviveElixirPreview, StreakPassPreview } from './PetItemsPreview';
+import {
+  PetItemsPreview,
+  PetReviveElixirPreview,
+  StreakPassPreview,
+  XpBoostListPreview,
+} from './PetItemsPreview';
 import {
   PetPlaygroundPreview,
   PetPoseGalleryPreview,
@@ -362,6 +367,7 @@ const VIEWS: { id: string; label: string; render: () => React.ReactNode }[] = [
   { id: 'pets-page', label: 'Pets: Seite', render: () => <PetsPagePreview /> },
   { id: 'pet-create', label: 'Pets: Erschaffen', render: () => <PetCreationPreview /> },
   { id: 'pet-items', label: 'Pets: Vorräte', render: () => <PetItemsPreview /> },
+  { id: 'pet-boosts', label: 'Pets: XP-Boosts', render: () => <XpBoostListPreview /> },
   {
     id: 'pet-revive-elixir',
     label: 'Pets: Wiederbeleben mit Elixier',
