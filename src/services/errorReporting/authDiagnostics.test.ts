@@ -279,6 +279,7 @@ describe('authDiagnostics', () => {
     vi.stubGlobal('location', { ...window.location, reload });
     stubFirebaseIdb(['firebase:authUser:key:[DEFAULT]']);
     beginAuthDiagnostics(true);
+    vi.advanceTimersByTime(1200);
     trackAuthEvent(null);
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
 
@@ -290,7 +291,12 @@ describe('authDiagnostics', () => {
     beginAuthDiagnostics(true);
     trackAuthEvent(user(OLD));
     expect(captureErrorMock).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'AuthIdbRecovered' })
+      expect.objectContaining({
+        name: 'AuthIdbRecovered',
+        message: expect.stringContaining(
+          '(Start davor: cachedUser: ja, Firebase-localStorage: nein, abgemeldet nach 1200 ms'
+        ),
+      })
     );
     expect(sessionStorage.getItem('authIdbRetry')).toBeNull();
   });

@@ -164,30 +164,38 @@ export function probeFirebaseIdb(): Promise<IdbProbe> {
   });
 }
 
-function readRetryFlag(): boolean {
+function readRetryDetail(): string | null {
   try {
-    return sessionStorage.getItem(RETRY_FLAG) === '1';
+    return sessionStorage.getItem(RETRY_FLAG);
   } catch {
-    return true;
+    return '';
   }
 }
 
-function writeRetryFlag(on: boolean): void {
+const readRetryFlag = (): boolean => readRetryDetail() !== null;
+
+function writeRetryFlag(detail: string | null): void {
   try {
-    if (on) sessionStorage.setItem(RETRY_FLAG, '1');
+    if (detail !== null) sessionStorage.setItem(RETRY_FLAG, detail);
     else sessionStorage.removeItem(RETRY_FLAG);
   } catch {
     // sessionStorage gesperrt
   }
 }
 
+/** Der abgemeldete Start vor dem Neuladen, damit der Bericht danach noch weiß, wie es dazu kam. */
+function describeUnreadStart(nullAfterMs: number): string {
+  if (!snapshot) return '';
+  return `cachedUser: ${snapshot.hadSession ? 'ja' : 'nein'}, Firebase-localStorage: ${snapshot.firebaseLocal ? 'ja' : 'nein'}, abgemeldet nach ${nullAfterMs} ms, im Hintergrund: ${hiddenDuringStart ? 'ja' : 'nein'}, Google-Anfragen: ${describeAuthRequests()}`;
+}
+
 /** Firebase hat den Login nicht lesen können, er liegt aber noch da: einmal neu laden. */
-async function recoverUnreadSession(): Promise<void> {
+async function recoverUnreadSession(nullAfterMs: number): Promise<void> {
   const idb = await probeFirebaseIdb();
   if (snapshot) snapshot.idb = idb;
   // Abgelehntes Token: Firebase räumt den Login gerade selbst weg, Neuladen rettet nichts.
   if (idb !== 'user' || readRetryFlag() || getAuthTokenRejection()) return;
-  writeRetryFlag(true);
+  writeRetryFlag(describeUnreadStart(nullAfterMs));
   window.dispatchEvent(new Event(PAGE_REPLACING_EVENT));
   window.location.reload();
 }
@@ -263,16 +271,17 @@ export function trackAuthEvent(user: firebase.User | null): void {
       startedLoggedOut = true;
       if (snapshot.hadSession) writeLastExit('beim Start', getAuthTokenRejection() ?? undefined);
       // Auch ohne cachedUser prüfen: der kann schon in einer früheren Sitzung verschwunden sein.
-      void recoverUnreadSession();
+      void recoverUnreadSession(waitedMs);
       return;
     }
     writeLastExit(null);
-    if (readRetryFlag()) {
-      writeRetryFlag(false);
+    const unreadStart = readRetryDetail();
+    if (unreadStart !== null) {
+      writeRetryFlag(null);
       captureError({
         kind: 'error',
         name: 'AuthIdbRecovered',
-        message: 'Login war unlesbar, nach Neuladen wiederhergestellt',
+        message: `Login war unlesbar, nach Neuladen wiederhergestellt${unreadStart ? ` (Start davor: ${unreadStart})` : ''}`,
       });
     }
     // Im Hintergrund friert die WebView ein — die Wartezeit sagt dann nichts über Firebase.
@@ -299,7 +308,7 @@ export function trackAuthEvent(user: firebase.User | null): void {
   const createdAt = Date.parse(user.metadata?.creationTime || '') || Date.now();
   if (Date.now() - createdAt < DAY_MS) return;
   const reloaded = readRetryFlag();
-  writeRetryFlag(false);
+  writeRetryFlag(null);
   // Nach einem bewussten Abmelden ist der Neu-Login kein Befund.
   if (lastExit?.how === 'manuell') return;
   // Keine Spur einer früheren Anmeldung = neues Gerät, neuer Browser oder Neuinstallation.
