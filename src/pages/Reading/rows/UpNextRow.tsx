@@ -5,8 +5,8 @@ import { useBooksList } from '../../../contexts/BooksListContext';
 import { useMangaList } from '../../../contexts/MangaListContext';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { coverAtSize } from '../../../lib/books/bookSearchMapping';
+import { orderUpNext } from '../../../lib/books/upNextOrder';
 import { PLACEHOLDER_SVG } from '../../../lib/image/posterPlaceholder';
-import { getUpNext } from '../../../lib/manga/overview';
 import { mangaStand, volumesLabel } from '../../../lib/manga/progress';
 import { t } from '../../../services/i18n';
 import { bookPath } from '../../Books/helpers';
@@ -18,30 +18,17 @@ interface UpNextRowProps {
   showManga: boolean;
 }
 
-const stamp = (value?: string) => new Date(value || 0).getTime();
-
-/** Als Nächstes: dein Bücherstapel und geplante Manga in einer Reihe, zuletzt Vorgemerktes zuerst. */
+/** Als Nächstes: erst die Fortsetzung deiner angefangenen Reihen, dann der übrige Stapel in Vormerk-Reihenfolge. */
 export const UpNextRow = ({ showBooks, showManga }: UpNextRowProps) => {
   const { currentTheme } = useTheme();
   const navigate = useNavigate();
   const { bookList } = useBooksList();
   const { mangaList } = useMangaList();
 
-  const entries = useMemo(() => {
-    const books = showBooks
-      ? bookList
-          .filter((b) => b.status === 'planned' && !b.wishedAt)
-          .map((book) => ({ key: `b-${book.id}`, at: stamp(book.addedAt), book }))
-      : [];
-    const manga = showManga
-      ? getUpNext(mangaList).map((m) => ({
-          key: `m-${m.anilistId}`,
-          at: stamp(m.addedAt),
-          manga: m,
-        }))
-      : [];
-    return [...books, ...manga].sort((a, b) => b.at - a.at).slice(0, 24);
-  }, [bookList, mangaList, showBooks, showManga]);
+  const entries = useMemo(
+    () => orderUpNext(showBooks ? bookList : [], showManga ? mangaList : []).slice(0, 24),
+    [bookList, mangaList, showBooks, showManga]
+  );
 
   if (entries.length === 0) return null;
 
@@ -53,24 +40,28 @@ export const UpNextRow = ({ showBooks, showManga }: UpNextRowProps) => {
       onSeeAll={() => navigate('/reading/list')}
     >
       {entries.map((entry) => {
-        if ('book' in entry && entry.book) {
+        if (entry.kind === 'book') {
           const { book } = entry;
           return (
             <MangaPosterCard
-              key={entry.key}
+              key={`b-${book.id}`}
               title={book.title}
               poster={coverAtSize(book.cover, 'M') || PLACEHOLDER_SVG}
-              badge={t('Buch')}
+              badge={
+                entry.continues && entry.volume !== undefined
+                  ? t('Band {n}', { n: entry.volume })
+                  : t('Buch')
+              }
               meta={book.authors?.[0]}
               onClick={() => navigate(bookPath(book.id))}
             />
           );
         }
-        const { manga } = entry as { manga: (typeof mangaList)[number] };
+        const { manga } = entry;
         const { unit, total } = mangaStand(manga);
         return (
           <MangaPosterCard
-            key={entry.key}
+            key={`m-${manga.anilistId}`}
             title={manga.title}
             poster={manga.poster}
             format={manga.format}

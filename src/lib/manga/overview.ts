@@ -54,13 +54,6 @@ export function getNewChapterEntries(
   return entries.sort((a, b) => time(b.releasedAt) - time(a.releasedAt));
 }
 
-/** Geplante Manga, zuletzt hinzugefügte zuerst. */
-export function getUpNext(list: Manga[]): Manga[] {
-  return list
-    .filter((m) => m.readStatus === 'planned')
-    .sort((a, b) => time(b.addedAt) - time(a.addedAt));
-}
-
 /** Abgeschlossene oder abgebrochene Manga ohne eigene Bewertung, jüngste zuerst. */
 export function getRatingQueue(list: Manga[], uid: string | undefined): Manga[] {
   if (!uid) return [];

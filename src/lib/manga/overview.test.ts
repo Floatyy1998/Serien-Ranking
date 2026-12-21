@@ -6,7 +6,6 @@ import {
   getRatingQueue,
   getRereadPicks,
   getTopGenres,
-  getUpNext,
   mangaProgressPercent,
 } from './overview';
 
@@ -76,8 +75,6 @@ describe('Listen für „Für dich"', () => {
   const uid = 'u1';
   const unrated = make({ title: 'Offen', readStatus: 'completed', completedAt: daysAgo(1) });
   const rated = make({ title: 'Liebling', readStatus: 'completed', rating: { u1: 9 } });
-  const planned = make({ title: 'Plan', readStatus: 'planned', addedAt: daysAgo(1) });
-  const plannedOld = make({ title: 'Alt', readStatus: 'planned', addedAt: daysAgo(30) });
 
   it('sammelt unbewertete Abschlüsse', () => {
     expect(getRatingQueue([unrated, rated], uid).map((m) => m.title)).toEqual(['Offen']);
@@ -86,10 +83,6 @@ describe('Listen für „Für dich"', () => {
 
   it('schlägt hoch bewertete Abschlüsse zum Wiederlesen vor', () => {
     expect(getRereadPicks([unrated, rated], uid).map((m) => m.title)).toEqual(['Liebling']);
-  });
-
-  it('listet Geplantes, neuestes zuerst', () => {
-    expect(getUpNext([plannedOld, rated, planned]).map((m) => m.title)).toEqual(['Plan', 'Alt']);
   });
 });
 
