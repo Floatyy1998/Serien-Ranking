@@ -1,7 +1,7 @@
 /**
  * OG-Renderer für geteilte Detail-Links (/series/:id, /movie/:id, /books/:id,
  * /manga/:id), geteilte Folgen (/episode/:id/s/:s/e/:e) und geteilte Listen (/list/:id). Vorschaubilder unter /og/list,
- * /og/book und /og/manga.
+ * /og/book, /og/manga, /og/series, /og/movie und /og/episode.
  *
  * Firebase Hosting rewritet diese Routen hierher; die Function nimmt das
  * gebaute index.html der Live-Site, ersetzt Title/Description/OG-Tags durch
@@ -21,6 +21,14 @@
 const { onRequest } = require('firebase-functions/v2/https');
 const logger = require('firebase-functions/logger');
 const sharp = require('sharp');
+const {
+  CARD_W,
+  CARD_H,
+  titleCard,
+  episodeCard,
+  cardVersion,
+  renderTitleCard,
+} = require('./titleCard');
 
 const SITE_ORIGIN = 'https://tv-rank.de';
 const RTDB_ORIGIN = 'https://serien-ranking.firebaseio.com';
@@ -67,7 +75,7 @@ async function getTmdbDetail(mediaType, tmdbId) {
 
   try {
     const res = await fetch(
-      `https://api.themoviedb.org/3/${mediaType}/${tmdbId}?api_key=${TMDB_KEY}&language=de-DE`
+      `https://api.themoviedb.org/3/${mediaType}/${tmdbId}?api_key=${TMDB_KEY}&language=de-DE&append_to_response=images&include_image_language=de,en,null`
     );
     // 404 (unbekannte ID) als null cachen, damit Crawler-Wellen nicht
     // wiederholt gegen TMDB laufen.
@@ -124,6 +132,43 @@ function truncate(text, max) {
   return `${clean.slice(0, max - 1).trimEnd()}…`;
 }
 
+function cardImage(imagePath, card, posterPath) {
+  if (card.backdrop) {
+    return {
+      image: `${SITE_ORIGIN}/og/${imagePath}?v=${cardVersion(card)}`,
+      imageTags: [
+        `<meta property="og:image:type" content="image/jpeg" />`,
+        `<meta property="og:image:width" content="${CARD_W}" />`,
+        `<meta property="og:image:height" content="${CARD_H}" />`,
+      ],
+    };
+  }
+  return {
+    image: posterPath
+      ? `https://image.tmdb.org/t/p/w780${posterPath}`
+      : `${SITE_ORIGIN}/logo180.png`,
+    imageTags: [],
+  };
+}
+
+async function sendTitleCard(res, card) {
+  if (!card || !card.backdrop) {
+    res.set('Cache-Control', 'public, max-age=60, s-maxage=300');
+    res.status(404).send('Not found');
+    return;
+  }
+  try {
+    const jpeg = await renderTitleCard(card);
+    res.set('Cache-Control', 'public, max-age=86400, s-maxage=604800');
+    res.set('Content-Type', 'image/jpeg');
+    res.status(200).send(jpeg);
+  } catch (err) {
+    logger.warn('Titelkarte fehlgeschlagen', { message: err && err.message });
+    res.set('Cache-Control', 'no-store');
+    res.redirect(302, `https://image.tmdb.org/t/p/w1280${card.backdrop}`);
+  }
+}
+
 function injectOg(html, mediaType, tmdbId, detail) {
   const rawTitle = detail.name || detail.title || '';
   if (!rawTitle) return html;
@@ -136,20 +181,12 @@ function injectOg(html, mediaType, tmdbId, detail) {
       250
     )
   );
-  // Backdrop (Querformat) statt Poster: Hochformat wirkt in den großen
-  // Vorschau-Karten wuchtig und wird beschnitten — 16:9 ist die klassische
-  // Medienkarte. Poster nur als Fallback, wenn kein Backdrop existiert.
-  const image = detail.backdrop_path
-    ? `https://image.tmdb.org/t/p/w1280${detail.backdrop_path}`
-    : detail.poster_path
-      ? `https://image.tmdb.org/t/p/w780${detail.poster_path}`
-      : `${SITE_ORIGIN}/logo180.png`;
-  const imageDims = detail.backdrop_path
-    ? [
-        '<meta property="og:image:width" content="1280" />',
-        '<meta property="og:image:height" content="720" />',
-      ]
-    : [];
+  const kind = mediaType === 'movie' ? 'movie' : 'series';
+  const { image, imageTags } = cardImage(
+    `${kind}/${tmdbId}`,
+    titleCard(kind, detail),
+    detail.poster_path
+  );
   const pageUrl = `${SITE_ORIGIN}/${mediaType === 'movie' ? 'movie' : 'series'}/${tmdbId}`;
   const ogType = mediaType === 'movie' ? 'video.movie' : 'video.tv_show';
   const ogTitle = escapeHtml(rawTitle);
@@ -162,7 +199,7 @@ function injectOg(html, mediaType, tmdbId, detail) {
     `<meta property="og:title" content="${ogTitle}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:image" content="${image}" />`,
-    ...imageDims,
+    ...imageTags,
     `<meta property="og:url" content="${pageUrl}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${ogTitle}" />`,
@@ -186,14 +223,11 @@ function injectEpisodeOg(html, tmdbId, season, episode, series, detail) {
   const description = escapeHtml(
     `Staffel ${season}, Folge ${episode} von ${seriesTitle} — abhaken, bewerten und ohne Spoiler diskutieren auf TV-RANK.`
   );
-  const still = detail && detail.still_path;
-  const image = still
-    ? `https://image.tmdb.org/t/p/original${still}`
-    : series.backdrop_path
-      ? `https://image.tmdb.org/t/p/w1280${series.backdrop_path}`
-      : series.poster_path
-        ? `https://image.tmdb.org/t/p/w780${series.poster_path}`
-        : `${SITE_ORIGIN}/logo180.png`;
+  const { image, imageTags } = cardImage(
+    `episode/${tmdbId}/${season}/${episode}`,
+    episodeCard(series, detail, season, episode),
+    series.poster_path
+  );
   const pageUrl = `${SITE_ORIGIN}/episode/${tmdbId}/s/${season}/e/${episode}`;
 
   const tags = [
@@ -204,6 +238,7 @@ function injectEpisodeOg(html, tmdbId, season, episode, series, detail) {
     `<meta property="og:title" content="${ogTitle}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:image" content="${image}" />`,
+    ...imageTags,
     `<meta property="og:url" content="${pageUrl}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${ogTitle}" />`,
@@ -612,6 +647,30 @@ exports.ogRender = onRequest(
       return;
     }
 
+    const titleCardMatch = (req.path || '').match(/^\/og\/(series|movie)\/(\d{1,9})\/?$/);
+    if (titleCardMatch) {
+      const kind = titleCardMatch[1];
+      const detail = await getTmdbDetail(
+        kind === 'movie' ? 'movie' : 'tv',
+        Number(titleCardMatch[2])
+      );
+      await sendTitleCard(res, detail && titleCard(kind, detail));
+      return;
+    }
+
+    const episodeCardMatch = (req.path || '').match(
+      /^\/og\/episode\/(\d{1,9})\/(\d{1,4})\/(\d{1,5})\/?$/
+    );
+    if (episodeCardMatch) {
+      const [, id, season, episode] = episodeCardMatch.map(Number);
+      const [series, detail] = await Promise.all([
+        getTmdbDetail('tv', id),
+        getTmdbEpisode(id, season, episode),
+      ]);
+      await sendTitleCard(res, series && episodeCard(series, detail, season, episode));
+      return;
+    }
+
     const html = await getIndexHtml();
     if (!html) {
       // Hosting selbst nicht erreichbar (Kaltstart + Ausfall) — kurzlebig.
@@ -623,7 +682,9 @@ exports.ogRender = onRequest(
     const match = (req.path || '').match(/^\/(series|movie)\/(\d+)/);
     const listMatch = (req.path || '').match(/^\/list\/([\w-]{1,64})/);
     const readingMatch = (req.path || '').match(/^\/(books|manga)\/([^/]{1,140})\/?$/);
-    const episodeMatch = (req.path || '').match(/^\/episode\/(\d{1,9})\/s\/(\d{1,4})\/e\/(\d{1,5})\/?$/);
+    const episodeMatch = (req.path || '').match(
+      /^\/episode\/(\d{1,9})\/s\/(\d{1,4})\/e\/(\d{1,5})\/?$/
+    );
     let out = html;
     let cacheControl = 'public, max-age=300, s-maxage=3600';
     if (episodeMatch) {

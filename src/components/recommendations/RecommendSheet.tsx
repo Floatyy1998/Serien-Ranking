@@ -7,7 +7,6 @@ import { useTheme } from '../../contexts/ThemeContext';
 import type { RecommendationMediaType } from '../../types/Recommendation';
 import { canSystemShare, shareLink } from '../../services/share/shareLink';
 import { copyTextToClipboard } from '../../utils/clipboard';
-import { getImageUrl, readableImageUrl } from '../../utils/imageUrl';
 import { BottomSheet } from '../ui';
 import { FriendPicker } from './FriendPicker';
 import { RecommendMessageInput } from './RecommendMessageInput';
@@ -60,34 +59,6 @@ export const RecommendSheet: React.FC<RecommendSheetProps> = ({ isOpen, onClose,
     const url = shareUrl;
     const text = t('Schau dir "{title}" auf TV-RANK an', { title: media.title });
 
-    // Wo das Share-Sheet Dateien kann (Web Share Level 2): Poster als Bild
-    // anhängen — Messenger verschicken es dann als Foto mit Text+Link als
-    // Bildunterschrift. Best-effort; ohne Bild geht es unten normal weiter.
-    if (
-      media.posterPath &&
-      typeof navigator !== 'undefined' &&
-      typeof navigator.canShare === 'function'
-    ) {
-      try {
-        const posterUrl = getImageUrl(media.posterPath, 'w500', '');
-        const res = posterUrl ? await fetch(readableImageUrl(posterUrl)) : null;
-        if (res?.ok) {
-          const blob = await res.blob();
-          const file = new File([blob], 'poster.jpg', { type: blob.type || 'image/jpeg' });
-          if (navigator.canShare({ files: [file] })) {
-            // Link zusätzlich in den Text — einige Ziele ignorieren das
-            // url-Feld, sobald Dateien dabei sind.
-            await navigator.share({ files: [file], title: media.title, text: `${text}\n${url}` });
-            handleClose();
-            return;
-          }
-        }
-      } catch (err) {
-        if ((err as DOMException)?.name === 'AbortError') return; // User hat abgebrochen
-        // Poster-Fetch/Share fehlgeschlagen → ohne Bild weiter
-      }
-    }
-
     const result = await shareLink({ url, title: media.title, text });
     if (result === 'shared') {
       handleClose();
@@ -101,7 +72,7 @@ export const RecommendSheet: React.FC<RecommendSheetProps> = ({ isOpen, onClose,
     window.setTimeout(() => setLinkCopied(false), 2000);
   };
 
-  // Das Windows-Teilen-Fenster bietet (zumal mit Poster-Datei) kein Link-Kopieren an.
+  // Das Windows-Teilen-Fenster bietet kein Link-Kopieren an.
   const handleCopyLink = async () => {
     if (await copyTextToClipboard(shareUrl)) confirmCopied();
   };
