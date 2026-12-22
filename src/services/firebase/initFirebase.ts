@@ -12,6 +12,7 @@ import 'firebase/compat/auth';
 import 'firebase/compat/database';
 import 'firebase/compat/storage';
 import { appLocale } from '../i18n';
+import { limitAuthStart } from './authStartLimit';
 import { hasNativeSocialLogin } from './socialAuth';
 
 export const initFirebase = () => {
@@ -33,6 +34,7 @@ export const initFirebase = () => {
 
   if (!Firebase.apps.length) {
     Firebase.initializeApp(config);
+    limitAuthStart();
     // Ohne Resolver wartet Auth auf Mobilgeräten nicht auf Googles Iframe (apis.google.com).
     // localStorage zuerst: Android-WebViews räumen IndexedDB, localStorage bleibt; Firebase zieht Alt-Logins um.
     if (hasNativeSocialLogin()) {

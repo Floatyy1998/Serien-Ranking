@@ -297,7 +297,9 @@ export function trackAuthEvent(user: firebase.User | null): void {
   if (!user) {
     const exit = readLastExit();
     const justSignedOut = exit?.how === 'manuell' && Date.now() - exit.at < 60_000;
-    if (wasSignedIn && !justSignedOut) writeLastExit('in Sitzung');
+    if (wasSignedIn && !justSignedOut) {
+      writeLastExit('in Sitzung', getAuthTokenRejection() ?? undefined);
+    }
     return;
   }
   if (!startedLoggedOut) return;

@@ -15,6 +15,7 @@ import { syncUserSearchIndex } from '../services/firebase/userSearchIndex';
 import { dbGet, dbRef, paths, serverTimestamp, userPath } from '../services/db/ref';
 import { writeWelcomeNotifications } from '../services/notifications/welcomeNotifications';
 import { activeSeason, SEASON_PALETTES } from '../theme/seasonalThemes';
+import { authStartWasCutShort } from '../services/firebase/authStartLimit';
 import { initFirebase } from '../services/firebase/initFirebase';
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -205,16 +206,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           // einem grossen Konto rund 3 MB, bei JEDEM Login, um sechs
           // Strings zu pruefen. Gemessen war das der groesste Einzelposten
           // im Startvorgang.
+          const profile = await Promise.all([
+            dbGet<string>(userPath(user.uid, 'uid')),
+            dbGet<boolean>(userPath(user.uid, 'onboardingComplete')),
+            dbGet<string>(userPath(user.uid, 'username')),
+            dbGet<string>(userPath(user.uid, 'displayName')),
+            dbGet<string>(userPath(user.uid, 'photoURL')),
+            dbGet<string>(userPath(user.uid, 'bio')),
+            dbGet<string>(userPath(user.uid, 'email')),
+          ]).catch((error: unknown) => {
+            // Google hat die Sitzung während des Ladens widerrufen — Firebase hat schon abgemeldet.
+            if (firebase.auth().currentUser?.uid !== user.uid) return null;
+            throw error;
+          });
+          if (!profile) return;
           const [uidField, onboardingComplete, username, displayName, photoURL, bio, storedEmail] =
-            await Promise.all([
-              dbGet<string>(userPath(user.uid, 'uid')),
-              dbGet<boolean>(userPath(user.uid, 'onboardingComplete')),
-              dbGet<string>(userPath(user.uid, 'username')),
-              dbGet<string>(userPath(user.uid, 'displayName')),
-              dbGet<string>(userPath(user.uid, 'photoURL')),
-              dbGet<string>(userPath(user.uid, 'bio')),
-              dbGet<string>(userPath(user.uid, 'email')),
-            ]);
+            profile;
 
           // Neuling auch dann erkennen, wenn der Knoten schon als RUMPF
           // existiert: beim (Social-)Erstlogin mounten App-Provider parallel
@@ -265,8 +272,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             };
 
             // Nach einer E-Mail-Änderung zieht der Knoten beim nächsten Login nach.
+            // Ungeprüfter Start: user.email kann veraltet sein und würde die neue Adresse überschreiben.
             const emailUpdate =
-              user.email && storedEmail !== user.email ? { email: user.email } : {};
+              user.email && storedEmail !== user.email && !authStartWasCutShort()
+                ? { email: user.email }
+                : {};
 
             await userRef.update({ ...updateData, ...emailUpdate });
 
