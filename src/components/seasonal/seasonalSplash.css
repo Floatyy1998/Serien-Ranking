@@ -398,6 +398,22 @@
 }
 
 /* Neujahr */
+.ny-splash__stars {
+  position: absolute;
+  inset: 0 0 30% 0;
+  background:
+    radial-gradient(1.2px 1.2px at 9% 22%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1px 1px at 23% 9%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.3px 1.3px at 37% 31%, rgba(255, 244, 208, 0.7), transparent),
+    radial-gradient(1px 1px at 52% 13%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.2px 1.2px at 66% 27%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1px 1px at 79% 8%, rgba(255, 244, 208, 0.6), transparent),
+    radial-gradient(1.3px 1.3px at 91% 34%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 15% 55%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 86% 61%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.1px 1.1px at 45% 72%, rgba(255, 244, 208, 0.4), transparent);
+}
+
 .ny-splash__glow {
   position: absolute;
   left: 50%;
@@ -408,36 +424,64 @@
   background: radial-gradient(circle, rgba(242, 199, 92, 0.2) 0%, transparent 60%);
 }
 
-.ny-splash__burst {
+.ny-splash__fw {
+  --rise: 34vh;
+}
+
+.ny-splash__fw--a {
+  left: 20%;
+  top: 15%;
+  --at: -0.75s;
+}
+
+.ny-splash__fw--b {
+  left: 83%;
+  top: 22%;
+  --at: -0.15s;
+}
+
+.ny-splash__fw--c {
+  left: 12%;
+  top: 58%;
+  --size: clamp(120px, 34vw, 220px);
+  --at: 0.6s;
+}
+
+.ny-splash__fw--d {
+  left: 86%;
+  top: 62%;
+  --size: clamp(110px, 30vw, 200px);
+  --at: 1.3s;
+}
+
+.ny-splash__ball {
+  left: 50%;
+  margin-left: calc(clamp(58px, 17vw, 84px) / -2);
+}
+
+.ny-splash__ball .ny-ball {
+  width: clamp(58px, 17vw, 84px);
+}
+
+@media (max-height: 700px) {
+  .ny-splash__ball {
+    display: none;
+  }
+}
+
+.ny-splash__garland {
+  top: calc(env(safe-area-inset-top, 0px) - 4px);
+}
+
+.ny-splash__haze {
   position: absolute;
-  width: clamp(120px, 36vw, 240px);
-  overflow: visible;
-  opacity: 0;
-  animation: ny-burst 2.8s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
-}
-
-.ny-splash__burst--a {
-  left: 4%;
-  top: 10%;
-  animation-delay: 0.1s;
-}
-
-.ny-splash__burst--b {
-  right: 2%;
-  top: 6%;
-  animation-delay: 0.55s;
-}
-
-.ny-splash__burst--c {
   left: 0;
-  top: 54%;
-  animation-delay: 1s;
-}
-
-.ny-splash__burst--d {
-  right: 4%;
-  top: 50%;
-  animation-delay: 1.4s;
+  right: 0;
+  bottom: 0;
+  height: clamp(150px, 30vh, 260px);
+  background:
+    radial-gradient(70% 62% at 50% 100%, rgba(242, 199, 92, 0.24), transparent 72%),
+    linear-gradient(to top, rgba(20, 26, 60, 0.9), transparent);
 }
 
 .ny-splash__skyline {
@@ -446,7 +490,7 @@
   right: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(80px, 16vh, 140px);
+  height: clamp(92px, 17vh, 150px);
 }
 
 /* Valentinstag */

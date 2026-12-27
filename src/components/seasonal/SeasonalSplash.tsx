@@ -3,8 +3,8 @@ import type { SeasonId } from '../../theme/seasonalThemes';
 import { Bat, Cobweb, Graveyard, PeekingSkull, SkeletonHand, Spider } from './spooky/SpookyArt';
 import { FlyingSleigh, LightString, PineTree } from './christmas/ChristmasArt';
 import { Snowfall } from './christmas/ChristmasLayer';
-import { FireworkBurst, Skyline, Sparkle } from './newyear/NewYearArt';
-import { Confetti } from './newyear/NewYearLayer';
+import { Firework, MirrorBall, Skyline, StreamerCoil, StreamerGarland } from './newyear/NewYearArt';
+import { GlitterFall } from './newyear/NewYearLayer';
 import { GlossyHeart, HeartGarland } from './valentine/ValentineArt';
 import { FallingPetals, RisingHearts } from './valentine/ValentineLayer';
 import './seasonalSplash.css';
@@ -98,17 +98,29 @@ const ChristmasSplash = () => (
 
 const NewYearSplash = () => (
   <div className="season-splash ny-splash" aria-hidden="true">
+    <div className="ny-splash__stars" />
     <div className="ny-splash__glow" />
-    <FireworkBurst className="ny-splash__burst ny-burst--gold ny-splash__burst--a" />
-    <FireworkBurst className="ny-splash__burst ny-burst--violet ny-splash__burst--b" />
-    <FireworkBurst className="ny-splash__burst ny-burst--rose ny-splash__burst--c" />
-    <FireworkBurst className="ny-splash__burst ny-burst--gold ny-splash__burst--d" />
-    <Sparkle className="ny-sparkle" style={{ left: '12%', top: '40%', width: 10 }} />
-    <Sparkle
-      className="ny-sparkle"
-      style={{ left: '86%', top: '46%', width: 12, animationDelay: '-1s' }}
+    <Firework
+      kind="chrysanthemum"
+      tone="gold"
+      className="ny-fw--quick ny-splash__fw ny-splash__fw--a"
     />
-    <Confetti />
+    <Firework kind="peony" tone="rose" className="ny-fw--quick ny-splash__fw ny-splash__fw--b" />
+    <Firework kind="willow" tone="gold" className="ny-fw--quick ny-splash__fw ny-splash__fw--c" />
+    <Firework
+      kind="chrysanthemum"
+      tone="ice"
+      className="ny-fw--quick ny-splash__fw ny-splash__fw--d"
+    />
+    <GlitterFall />
+    <div className="ny-hang ny-splash__ball">
+      <span className="ny-hang__thread" />
+      <MirrorBall />
+    </div>
+    <StreamerCoil className="ny-edge ny-edge--left" />
+    <StreamerCoil size="short" tone="rose" className="ny-edge ny-edge--right" />
+    <StreamerGarland count={12} className="ny-splash__garland" />
+    <div className="ny-splash__haze" />
     <Skyline className="ny-splash__skyline" />
   </div>
 );
@@ -162,8 +174,10 @@ export const SeasonalSplashDecor = ({ season }: { season: SeasonId | null }) => 
   return null;
 };
 
-const newYearNumber = (date = new Date()) =>
-  date.getMonth() === 0 ? date.getFullYear() : date.getFullYear() + 1;
+const newYearGreeting = (date = new Date()) =>
+  date.getMonth() === 11
+    ? t('Guten Rutsch ins neue Jahr')
+    : `${t('Frohes neues Jahr')} ${date.getFullYear()}`;
 
 export const SeasonalSplashEyebrow = ({ season }: { season: SeasonId | null }) => {
   if (!season) return null;
@@ -174,6 +188,6 @@ export const SeasonalSplashEyebrow = ({ season }: { season: SeasonId | null }) =
         ? t('Frohe Weihnachten')
         : season === 'valentine'
           ? t('Alles Liebe zum Valentinstag')
-          : `${t('Frohes neues Jahr')} ${newYearNumber()}`;
+          : newYearGreeting();
   return <span className={`season-eyebrow season-eyebrow--${season}`}>{label}</span>;
 };

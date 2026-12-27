@@ -33,7 +33,7 @@ export const SEASON_PALETTES: Record<SeasonId, SeasonPalette> = {
   // Champagner auf Mitternachtsblau
   newyear: {
     primaryColor: '#f2c75c',
-    accentColor: '#8f9bff',
+    accentColor: '#ff8fb1',
     backgroundColor: '#070914',
     surfaceColor: '#121729',
     textColor: '#f3f0ea',
@@ -54,6 +54,13 @@ export function isInSeason(id: SeasonId, date: Date = new Date()): boolean {
   if (id === 'spooky') return month === 9;
   if (id === 'christmas') return month === 11 && day <= 26;
   if (id === 'valentine') return month === 1 && day <= 14;
+  return (month === 11 && day === 31) || (month === 0 && day <= 6);
+}
+
+/** Zwischen den Jahren: die Silvester-Rubrik läuft schon vor dem Design an. */
+export function isBetweenTheYears(date: Date = new Date()): boolean {
+  const month = date.getMonth();
+  const day = date.getDate();
   return (month === 11 && day >= 27) || (month === 0 && day <= 6);
 }
 

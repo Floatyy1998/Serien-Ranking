@@ -7,7 +7,7 @@ import {
 } from '../../components/seasonal/spooky/SpookyArt';
 import { LightString, PineTree, Sleigh } from '../../components/seasonal/christmas/ChristmasArt';
 import { Snowfall } from '../../components/seasonal/christmas/ChristmasLayer';
-import { FireworkBurst, Skyline, Sparkle } from '../../components/seasonal/newyear/NewYearArt';
+import { Firework, Skyline, StreamerGarland } from '../../components/seasonal/newyear/NewYearArt';
 import {
   CupidArrow,
   GlossyHeart,
@@ -56,16 +56,17 @@ const newYearNumber = (date = new Date()) =>
 
 const NewYearScene = () => (
   <>
-    <Sparkle className="ny-sparkle" style={{ left: '16%', top: '58%', width: 8 }} />
-    <Sparkle
-      className="ny-sparkle"
-      style={{ left: '82%', top: '52%', width: 10, animationDelay: '-1.4s' }}
+    <div className="ny-scene__haze" />
+    <Firework
+      kind="chrysanthemum"
+      tone="gold"
+      className="ny-fw--quick ny-scene__fw ny-scene__fw--a"
     />
-    <FireworkBurst className="ny-burst ny-burst--gold ny-burst--a" />
-    <FireworkBurst className="ny-burst ny-burst--violet ny-burst--b" />
-    <FireworkBurst className="ny-burst ny-burst--rose ny-burst--c" />
+    <Firework kind="peony" tone="rose" className="ny-fw--quick ny-scene__fw ny-scene__fw--b" />
+    <Firework kind="willow" tone="ice" className="ny-fw--quick ny-scene__fw ny-scene__fw--c" />
     <span className="ny-scene__year">{newYearNumber()}</span>
     <Skyline className="ny-scene__skyline" />
+    <StreamerGarland count={6} className="ny-scene__garland" />
   </>
 );
 

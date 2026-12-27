@@ -29,6 +29,7 @@ import { activeSeason } from '../../theme/seasonalThemes';
 import { PetWidget } from '../pet';
 import { withCoinEgg } from '../reading/coinEasterEgg';
 import { DockSnowman } from '../seasonal/christmas/DockSnowman';
+import { DockBottle } from '../seasonal/newyear/DockBottle';
 import { NAV_SLOT_ICONS } from './navSlotIcons';
 import { scrollPageToTop } from './pageScroller';
 import './BottomNavigation.css';
@@ -47,7 +48,7 @@ export const BottomNavigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { userConfig } = useTheme();
-  const snowman = !!userConfig && activeSeason(userConfig) === 'christmas';
+  const season = userConfig ? activeSeason(userConfig) : null;
   const { user } = useAuth() || {};
   const petEnabled = usePetEnabled();
   const { unreadRequestsCount } = useOptimizedFriends();
@@ -238,7 +239,8 @@ export const BottomNavigation = () => {
       {petEnabled && <PetWidget unwatchedToday={unwatchedToday} />}
 
       <nav className="mobile-bottom-navigation" aria-label={t('Hauptnavigation')}>
-        {snowman && <DockSnowman />}
+        {season === 'christmas' && <DockSnowman />}
+        {season === 'newyear' && <DockBottle />}
         <div
           className="nav-container"
           role="tablist"

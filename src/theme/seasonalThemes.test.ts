@@ -21,7 +21,10 @@ describe('seasonalThemes', () => {
     expect(currentSeason(new Date(2026, 9, 31))).toBe('spooky');
     expect(currentSeason(new Date(2026, 10, 1))).toBeNull();
     expect(currentSeason(new Date(2026, 11, 26))).toBe('christmas');
-    expect(currentSeason(new Date(2026, 11, 27))).toBe('newyear');
+    expect(currentSeason(new Date(2026, 11, 27))).toBeNull();
+    expect(currentSeason(new Date(2026, 11, 30))).toBeNull();
+    expect(currentSeason(new Date(2026, 11, 31))).toBe('newyear');
+    expect(currentSeason(new Date(2027, 0, 1))).toBe('newyear');
     expect(currentSeason(new Date(2027, 0, 6))).toBe('newyear');
     expect(currentSeason(new Date(2027, 0, 7))).toBeNull();
     expect(currentSeason(new Date(2027, 1, 1))).toBe('valentine');

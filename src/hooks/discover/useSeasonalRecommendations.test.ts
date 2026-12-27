@@ -105,7 +105,7 @@ describe('useSeasonalRecommendations', () => {
     expect(result.current.badgeGradient).toContain('linear-gradient');
   });
 
-  it('zwischen den Jahren: Silvesterfilme und Comedy-Serien wie das Neujahrs-Design', async () => {
+  it('zwischen den Jahren: Silvesterfilme und Comedy-Serien schon vor dem Neujahrs-Design', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 30));
     try {

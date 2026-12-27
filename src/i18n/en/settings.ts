@@ -363,6 +363,7 @@ const settings: Record<string, string> = {
   'Feuerwerk, Konfetti und Champagnergold in der ganzen App':
     'Fireworks, confetti and champagne gold across the whole app',
   'Frohe Weihnachten': 'Merry Christmas',
+  'Guten Rutsch ins neue Jahr': 'Have a great New Year’s Eve',
   'Frohes neues Jahr': 'Happy New Year',
   'Bis 31. Oktober': 'Until October 31',
   'Bis 26. Dezember': 'Until December 26',

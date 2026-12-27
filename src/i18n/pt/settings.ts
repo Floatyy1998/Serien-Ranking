@@ -328,6 +328,7 @@ const dict: Record<string, string> = {
   'Feuerwerk, Konfetti und Champagnergold in der ganzen App':
     'Fogos de artifício, confete e dourado champanhe em todo o app',
   'Frohe Weihnachten': 'Feliz Natal',
+  'Guten Rutsch ins neue Jahr': 'Boa virada de ano',
   'Frohes neues Jahr': 'Feliz Ano-Novo',
   'Bis 31. Oktober': 'Até 31 de outubro',
   'Bis 26. Dezember': 'Até 26 de dezembro',

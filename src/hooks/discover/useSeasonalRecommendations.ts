@@ -10,7 +10,7 @@ import type { TmdbWatchProvidersResponse } from '../../services/api/tmdb.types';
 import { mapGenreIds } from '../../utils/genreMap';
 import { getImageUrl } from '../../utils/imageUrl';
 import { t } from '../../services/i18n';
-import { currentSeason } from '../../theme/seasonalThemes';
+import { currentSeason, isBetweenTheYears } from '../../theme/seasonalThemes';
 
 interface SeasonConfig {
   title: string;
@@ -65,12 +65,12 @@ function getSeasonConfig(): SeasonConfig {
   const now = new Date();
   const month = now.getMonth();
 
-  // Gleiches Fenster wie das Neujahrs-Design: Silvesterfilme + Feel-good-Comedys
-  if (currentSeason(now) === 'newyear') {
+  // Ab dem 27.12., also schon vor dem Neujahrs-Design: Silvesterfilme + Feel-good-Comedys
+  if (currentSeason(now) === 'newyear' || isBetweenTheYears(now)) {
     return {
       title: t('Silvester & Neujahr'),
       iconColor: '#f2c75c',
-      badgeGradient: 'linear-gradient(135deg, #f2c75c, #8f9bff)',
+      badgeGradient: 'linear-gradient(135deg, #f2c75c, #ff8fb1)',
       tvGenres: '35',
       tvWithoutGenres: '10767,10763,10764,10762,16',
       movieGenres: '35|10749',
