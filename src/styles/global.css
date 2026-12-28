@@ -1135,10 +1135,7 @@ button:active:not(:disabled),
   }
 }
 
-/* View Transitions API (Progressive Enhancement): SPA via useTransitionNavigate, MPA via navigation: auto */
-@view-transition {
-  navigation: auto;
-}
+/* View Transitions API (Progressive Enhancement) via useTransitionNavigate */
 
 ::view-transition-old(root) {
   animation: 180ms cubic-bezier(0.4, 0, 0.2, 1) both vt-fade-out;

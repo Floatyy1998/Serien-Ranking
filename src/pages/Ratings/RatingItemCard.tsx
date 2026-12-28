@@ -249,7 +249,7 @@ export const RatingItemCard = React.memo<RatingItemCardProps>(({ item, theme, se
         {/* Poster image — shared element for the View Transitions API.
           The `view-transition-name` must be unique per element, so we key it
           by media type + id. Browsers without VT support ignore the style.
-          See global.css → @view-transition.
+          See useTransitionNavigate.
           Kein onClick am PosterFrame: Klicks laufen über die Grid-Event-Delegation
           (data-* am .ratings-grid-item). overflow bleibt visible (iOS-Safari-Fix,
           siehe Kommentar oben) — img/Overlay clippen sich selbst per border-radius. */}
